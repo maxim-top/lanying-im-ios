@@ -13,7 +13,6 @@
 
 #import "GroupCreateViewController.h"
 #import "GroupInviteViewController.h"
-#import "GroupApplyViewController.h"
 #import "ImageAlertView.h"
 #import <floo-ios/floo_proxy.h>
 
@@ -21,6 +20,7 @@
 #import "IMAcount.h"
 
 #import "UIViewController+CustomNavigationBar.h"
+#import "MAXAvatarManager.h"
 
 @interface GroupListSelectViewController ()<UITableViewDelegate, UITableViewDataSource>
 
@@ -134,7 +134,7 @@
 - (void)showImageAlertWithRoster:(BMXGroup *)group {
     ImageAlertView *alertView = [[ImageAlertView alloc] initWithFrame:CGRectMake(0, 0, MAXScreenW, MAXScreenH)];
     
-    UIImage *avarart = [UIImage imageWithContentsOfFile:group.avatarThumbnailPath];
+    UIImage *avarart = [[MAXAvatarManager sharedManager] cachedAvatarForGroup:group];
     UIImage *contentImg = [self getImage];
     if (!avarart) {
         avarart = [UIImage imageNamed:@"contact_placeholder"];

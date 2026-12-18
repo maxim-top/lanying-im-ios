@@ -23,11 +23,13 @@ NSString *const kRouterEventChatHeadImageTapEventName = @"kRouterEventChatHeadIm
 NSString *const kRouterEventChatReadStatusLabelTapEventName = @"kRouterEventChatReadStatusLabelTapEventName";
 NSString *const kRouterEventChatResendEventName = @"kRouterEventChatResendEventName";
 NSString *const kRouterEventTextURLTapEventName = @"kRouterEventTextURLTapEventName";
+NSString *const kRouterEventSystemMessageVerificationTapEventName = @"kRouterEventSystemMessageVerificationTapEventName";
 NSString *const kRouterEventImageBubbleTapEventName = @"kRouterEventImageBubbleTapEventName";
 NSString *const kRouterEventVideoBubbleTapEventName = @"kRouterEventVideoBubbleTapEventName";
 NSString *const kRouterEventVoiceBubbleTapEventName = @"kRouterEventVoiceBubbleTapEventName";
 NSString *const kRouterEventLocationBubbleTapEventName = @"kRouterEventLocationBubbleTapEventName";
 NSString *const kRouterEventFileBubbleTapEventName = @"kRouterEventFileBubbleTapEventName";
+NSString *const kRouterEventCardItemTapEventName = @"kRouterEventCardItemTapEventName";
 NSString *const kRouterEventLongPressName = @"kRouterEventLongPressName";
 NSInteger kMessageCount = 20;
 
@@ -73,6 +75,5 @@ CGFloat const BUBBLE_LEFT_TOP_CAP_HEIGHT = 15.0f;
 
 // progressView 高度
 CGFloat const BUBBLE_PROGRESSVIEW_HEIGHT = 10;
-
 
 

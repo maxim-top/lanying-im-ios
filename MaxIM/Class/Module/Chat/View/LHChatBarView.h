@@ -4,6 +4,7 @@
 @class LHChatBarMoreView;
 @class LHChatBarEmoticonView;
 @class VideoView;
+@class LHCardDraftItem;
 
 @protocol LHChatBarViewDelegate <NSObject>
 
@@ -24,6 +25,7 @@
 - (void)chatViewSelectedFile:(NSString *)filePath;
 - (void)chatViewSelectedFileData:(NSData *)data displayName:(NSString *)displayName;
 - (void)chatViewSendVideoWithVideoView:(VideoView *)view;
+- (void)chatViewDidTapQuickReply;
 - (void)inputat;
 
 @end
@@ -46,10 +48,14 @@ typedef NS_ENUM(NSInteger, LHChatBarMode) {
 
 @property (nonatomic, strong) UIButton *voiceBtn;
 @property (nonatomic, strong) UITextView *textView;
+@property (nonatomic, weak, nullable) UIResponder *overrideNextResponder;
 @property (nonatomic, strong) UIButton *talkButton;
 @property (nonatomic, strong) UIButton *emoticonButton;
 @property (nonatomic, strong) UIButton *moreBtn;
-@property (nonatomic, strong) void(^sendContent)(LHContentModel *content);
+@property (nonatomic, strong) BOOL(^sendContent)(LHContentModel *content);
+@property (nonatomic, strong) void(^attachmentStateChanged)(BOOL hasAttachments);
+@property (nonatomic, assign, readonly) BOOL collectingVoiceAttachment;
+@property (nonatomic, assign, readonly) BOOL collectingVideoAttachment;
 
 @property (nonatomic, strong) UIView *extensionView;
 @property (nonatomic, strong) LHChatBarEmoticonView *emojiKeyboard;
@@ -57,5 +63,14 @@ typedef NS_ENUM(NSInteger, LHChatBarMode) {
 
 - (void)hideKeyboard;
 - (void)setText:(NSString *)text;
+- (NSArray<LHCardDraftItem *> *)cardDraftItems;
+- (NSArray<LHCardDraftItem *> *)cardDraftItemsWithoutSync;
+- (void)restoreCardDraftItems:(NSArray<LHCardDraftItem *> *)items;
+- (void)insertTextAtCursor:(NSString *)text;
+- (void)insertRecordedVoiceAtPath:(NSString *)path duration:(NSInteger)duration;
+- (void)insertRecordedVideoAtPath:(NSString *)path thumbnail:(UIImage *)thumbnail duration:(NSInteger)duration;
+- (void)cancelAttachmentCapture;
+- (void)restoreComposerFocusIfNeeded;
++ (CGFloat)defaultBarHeight;
 
 @end

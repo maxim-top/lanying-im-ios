@@ -39,12 +39,7 @@
         if (result.isOK) {
         
         } else {
-            NSString *error = NSLocalizedString(@"Verification failure", @"认证失败");
-            if (result.code == 500 && [result.errmsg hasPrefix:@"Too Many Requests"]) {
-                error = NSLocalizedString(@"error_sms_code_RequestFailed", @"短信验证码请求失败。");
-            }
-
-            [HQCustomToast showDialog:error];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
         
     } failureBlock:^(NSError * _Nullable error) {
@@ -90,8 +85,7 @@
             [self nextPage];
             [HQCustomToast showDialog:NSLocalizedString(@"Verified_successfully", @"认证成功")];
         } else {
-            NSString *error = NSLocalizedString(@"Verification failure", @"认证失败");
-            [HQCustomToast showDialog:error];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
     } failureBlock:^(NSError * _Nullable error) {
         [HQCustomToast showNetworkError];

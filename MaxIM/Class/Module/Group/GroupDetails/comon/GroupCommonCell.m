@@ -76,6 +76,7 @@
         [_settingSwitch setHidden:NO];
         [_detailText setHidden:YES];
         _settingSwitch.on = switcherFlag;
+        [_settingSwitch removeTarget:nil action:NULL forControlEvents:UIControlEventValueChanged];
         if(selector != nil) {
             [_settingSwitch addTarget:target action:selector forControlEvents:UIControlEventValueChanged];
         }

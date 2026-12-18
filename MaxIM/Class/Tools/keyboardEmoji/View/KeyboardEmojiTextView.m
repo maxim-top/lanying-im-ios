@@ -12,6 +12,20 @@
 
 @implementation KeyboardEmojiTextView
 
+- (UIResponder *)nextResponder {
+    if (self.overrideNextResponder) {
+        return self.overrideNextResponder;
+    }
+    return [super nextResponder];
+}
+
+- (BOOL)canPerformAction:(SEL)action withSender:(id)sender {
+    if (self.overrideNextResponder) {
+        return NO;
+    }
+    return [super canPerformAction:action withSender:sender];
+}
+
 - (void)insertEmojiText:(KeyboardEmojiModel *)emoji {
     self.text = [self.text stringByAppendingString:emoji.name];
     !self.insertEmojiTextBlock ? : self.insertEmojiTextBlock(self);

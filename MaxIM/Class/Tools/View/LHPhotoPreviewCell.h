@@ -16,5 +16,6 @@
 @property (nonatomic, copy) void (^longPressGestureBlock)(UIImage *image);
 
 - (void)recoverSubviews;
+- (void)setPreviewImage:(UIImage *)image;
 - (void)setImageUrlWith:(BMXMessageObject *)messagemodel;
 @end

@@ -19,5 +19,6 @@
 
 
 @interface GroupMemberViewController : GroupBaseController
+@property (nonatomic, assign) BOOL selectToRemoveMode;
 
 @end

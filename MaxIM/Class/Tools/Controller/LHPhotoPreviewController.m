@@ -36,38 +36,54 @@
 }
 
 - (void)messageAttachmentStatusDidChanged:(BMXMessage *)message error:(BMXError *)error percent:(int)percent {
-    
-//    MAXLog(@"走了吗");
-    if (!error && percent == 101) {
-        self.messageObject = message;
-        _models = @[self.messageObject];
-        [_collectionView reloadData];
-    } else if (error) {
-        self.messageObject = message;
-        _models = @[self.messageObject];
+    if ((!error && percent == 101) || error) {
+        for (LHMessageModel *model in _models) {
+            if (![model isKindOfClass:[LHMessageModel class]]) {
+                continue;
+            }
+            BOOL sameServerId = message.msgId != 0 && model.messageObjc.msgId == message.msgId;
+            BOOL sameClientId = message.clientMsgId != 0 && model.messageObjc.clientMsgId == message.clientMsgId;
+            if (sameServerId || sameClientId) {
+                model.messageObjc = message;
+                break;
+            }
+        }
         [_collectionView reloadData];
     }
 }
 
 - (void)setModels:(NSArray *)models {
-    LHMessageModel *messagemodel = models.firstObject;
-    BMXImageAttachment *attachment = [BMXImageAttachment dynamicCastWithAttachment:messagemodel.messageObjc.attachment];
-    if (attachment.path == nil ||  [@"" isEqualToString:attachment.path] || ![[NSFileManager defaultManager] fileExistsAtPath:attachment.path]) {
-        [[[BMXClient sharedClient] chatService] downloadAttachmentWithMsg:messagemodel.messageObjc completion:^(BMXError *aError) {
-            self.messageObject = messagemodel.messageObjc;
-            _models = @[self.messageObject];
-            [_collectionView reloadData];
-        }];
-    } else {
-        self.messageObject = messagemodel.messageObjc;
-        _models = @[self.messageObject];
-        [_collectionView reloadData];
+    _models = [models copy];
+    for (LHMessageModel *messageModel in _models) {
+        if (![messageModel isKindOfClass:[LHMessageModel class]]) {
+            continue;
+        }
+        BMXImageAttachment *attachment = [BMXImageAttachment dynamicCastWithAttachment:messageModel.messageObjc.attachment];
+        if (attachment.path.length == 0 || ![[NSFileManager defaultManager] fileExistsAtPath:attachment.path]) {
+            [[[BMXClient sharedClient] chatService] downloadAttachmentWithMsg:messageModel.messageObjc completion:nil];
+        }
     }
+    self.messageObject = [_models.firstObject isKindOfClass:[LHMessageModel class]] ?
+        ((LHMessageModel *)_models.firstObject).messageObjc : nil;
+    [_collectionView reloadData];
 }
 
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
     if (_currentIndex) [_collectionView setContentOffset:CGPointMake((self.view.width + 20) * _currentIndex, 0) animated:NO];
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGSize size = CGSizeMake(self.view.bounds.size.width + 20, self.view.bounds.size.height);
+    UICollectionViewFlowLayout *layout = (UICollectionViewFlowLayout *)_collectionView.collectionViewLayout;
+    if (!CGSizeEqualToSize(layout.itemSize, size)) {
+        NSInteger index = layout.itemSize.width > 0 ? lround(_collectionView.contentOffset.x / layout.itemSize.width) : self.currentIndex;
+        _collectionView.frame = CGRectMake(-10, 0, size.width, size.height);
+        layout.itemSize = size;
+        [layout invalidateLayout];
+        _collectionView.contentOffset = CGPointMake(index * size.width, 0);
+    }
 }
 
 - (void)configCollectionView {
@@ -81,6 +97,7 @@
     _collectionView.dataSource = self;
     _collectionView.delegate = self;
     _collectionView.pagingEnabled = YES;
+    _collectionView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
     _collectionView.scrollsToTop = NO;
     _collectionView.showsHorizontalScrollIndicator = NO;
     _collectionView.contentOffset = CGPointMake(0, 0);
@@ -138,7 +155,13 @@
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
     LHPhotoPreviewCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:@"LHPhotoPreviewCell" forIndexPath:indexPath];
-    [cell setImageUrlWith:self.messageObject];
+    id model = _models[indexPath.row];
+    if ([model isKindOfClass:[UIImage class]]) {
+        [cell setPreviewImage:model];
+    } else {
+        BMXMessage *message = [model isKindOfClass:[LHMessageModel class]] ? ((LHMessageModel *)model).messageObjc : model;
+        [cell setImageUrlWith:message];
+    }
 //    cell.imageUrl = _models[indexPath.row];
     
     if (!cell.singleTapGestureBlock) {

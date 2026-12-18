@@ -57,7 +57,7 @@ static CGSize kFileTextBoundingSize;
         UITapGestureRecognizer * tap = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(bubbleViewPressed:)];
         [_textLabel addGestureRecognizer:tap];
         [self addSubview:_textLabel];
-        
+
         _detector = [NSDataDetector dataDetectorWithTypes:NSTextCheckingTypeLink error:nil];
     }
     return self;
@@ -65,7 +65,6 @@ static CGSize kFileTextBoundingSize;
 
 -(void)layoutSubviews {
     [super layoutSubviews];
-    
     CGRect frame = self.bounds;
     frame.size.width  = MAXScreenW / 2.0 - 50 ;
     frame = CGRectInset(frame, BUBBLE_VIEW_PADDING, BUBBLE_VIEW_PADDING);
@@ -87,7 +86,7 @@ static CGSize kFileTextBoundingSize;
 
 - (void)setMessageModel:(LHMessageModel *)messageModel {
     [super setMessageModel:messageModel];
-    
+    self.textLabel.hidden = NO;
     
     NSAttributedString *text = [LHChatFileBubbleView processModel:self.messageModel];
     YYTextContainer *container = [YYTextContainer containerWithSize:CGSizeMake(FILETEXTLABEL_MAX_WIDTH, MAXFLOAT)];
@@ -165,7 +164,6 @@ static CGSize kFileTextBoundingSize;
 }
 
 + (CGFloat)heightForBubbleWithObject:(LHMessageModel *)object {
-    
     NSAttributedString *text = [self processModel:object];
     YYTextContainer *container = [YYTextContainer containerWithSize:CGSizeMake(FILETEXTLABEL_MAX_WIDTH, MAXFLOAT)];
     YYTextLayout *textLayout = [YYTextLayout layoutWithContainer:container text:text];

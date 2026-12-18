@@ -15,8 +15,6 @@ CGFloat const MAX_SIZE = 120.0f;
 
 @interface LHChatImageBubbleView ()
 
-
-
 @end
 
 @implementation LHChatImageBubbleView
@@ -30,6 +28,7 @@ CGFloat const MAX_SIZE = 120.0f;
         UITapGestureRecognizer * tap = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(bubbleViewPressed:)];
         [_imageView addGestureRecognizer:tap];
         [self addSubview:_imageView];
+
     }
     return self;
 }
@@ -55,7 +54,6 @@ CGFloat const MAX_SIZE = 120.0f;
 
 - (void)layoutSubviews {
     [super layoutSubviews];
-    
     CGRect frame = self.bounds;
 //    frame.size.width -= BUBBLE_ARROW_WIDTH;
     frame = CGRectInset(frame, 0, 0);
@@ -73,6 +71,7 @@ CGFloat const MAX_SIZE = 120.0f;
 
 - (void)setMessageModel:(LHMessageModel *)messageModel {
     [super setMessageModel:messageModel];
+    self.imageView.hidden = NO;
     self.imageView.image = [UIImage imageNamed:@"imageCell_Placer"];
     bool isNullClass = [messageModel.imageRemoteURL isKindOfClass:[NSNull class]];
     bool isExist = [[NSFileManager defaultManager] fileExistsAtPath:messageModel.imageRemoteURL];
@@ -115,7 +114,10 @@ CGFloat const MAX_SIZE = 120.0f;
 
 - (void)bubbleViewPressed:(id)sender {
     [self routerEventWithName:kRouterEventImageBubbleTapEventName
-                     userInfo:@{kMessageKey : self.messageModel}];
+                     userInfo:@{
+                         kMessageKey : self.messageModel,
+                         @"imageIndex" : @0
+                     }];
 }
 
 @end

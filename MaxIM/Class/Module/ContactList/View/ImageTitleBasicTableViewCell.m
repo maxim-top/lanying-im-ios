@@ -11,6 +11,7 @@
 #import "UIView+BMXframe.h"
 #import <floo-ios/floo_proxy.h>
 #import "MAXUtils.h"
+#import "MAXAvatarManager.h"
 
 static NSString *cellID = @"ImageTitleBasicTableViewCell";
 
@@ -30,6 +31,7 @@ static NSString *cellID = @"ImageTitleBasicTableViewCell";
 }
 
 - (void)refreshByTitle:(NSString *)titlel {
+    [[MAXAvatarManager sharedManager] prepareRosterAvatarImageView:self.avatarImg];
     self.nicknameLabel.text = titlel;
     
     self.avatarImg.layer.borderWidth = 0.5;
@@ -55,6 +57,8 @@ static NSString *cellID = @"ImageTitleBasicTableViewCell";
 
 - (void)layoutSubviews {
     [super layoutSubviews];
+    CGAffineTransform avatarTransform = self.avatarImg.transform;
+    self.avatarImg.transform = CGAffineTransformIdentity;
     
     CGFloat avatarLeft = 15;
     CGFloat nickNameleft = 10;
@@ -73,72 +77,29 @@ static NSString *cellID = @"ImageTitleBasicTableViewCell";
     self.line.bmx_left = self.avatarImg.bmx_right + 5;
     self.line.bmx_right = MAXScreenW;
     self.line.bmx_bottom = 60 - 0.5;
+    self.avatarImg.transform = avatarTransform;
 }
 
 - (void)refresh:(BMXRosterItem *)roster {
-    
-    self.avatarImg.image = [UIImage imageNamed:@"contact_placeholder"];
     self.avatarImg.layer.borderWidth = 0.5;
     self.avatarImg.layer.borderColor = kColorC4_5.CGColor;
-    
     self.nicknameLabel.text = [MAXUtils getRosterDisplayName:roster];
-    
-    UIImage *image = [UIImage imageWithContentsOfFile:roster.avatarThumbnailPath];
-    if (!image) {
-        [[[BMXClient sharedClient] rosterService] downloadAvatarWithItem:roster thumbnail:YES callback:^(int progress){} completion:^(BMXError *error) {
-            if (error.errorCode == BMXErrorCode_NoError) {
-                UIImage *image = [UIImage imageWithContentsOfFile:roster.avatarThumbnailPath];
-                MAXLog(@"%@", roster.avatarThumbnailPath);
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    self.avatarImg.image = image;
-                });
-            }
-        }];
-    }else {
-        self.avatarImg.image = image;
-    }
-    
+    [[MAXAvatarManager sharedManager] showAvatarForRoster:roster
+                                                   inImageView:self.avatarImg];
 }
 
 - (void)refreshSupportRoster:(BMXRosterItem *)roster {
-    
-    self.avatarImg.image = [UIImage imageNamed:@"contact_placeholder"];
     self.avatarImg.layer.borderWidth = 0.5;
     self.avatarImg.layer.borderColor = kColorC4_5.CGColor;
-    
     self.nicknameLabel.text = [MAXUtils getRosterDisplayName:roster];
-    
-    [[[BMXClient sharedClient] rosterService] downloadAvatarWithItem:roster thumbnail:YES callback:^(int progress){}completion:^(BMXError *error) {
-        if (!error) {
-            UIImage *image = [UIImage imageWithContentsOfFile:roster.avatarThumbnailPath];
-            
-            dispatch_async(dispatch_get_main_queue(), ^{
-                self.avatarImg.image = image;
-            });
-        } else {
-            self.avatarImg.image = [UIImage imageNamed:@"contact_placeholder"];
-        }
-    }];
+    [[MAXAvatarManager sharedManager] showAvatarForRoster:roster
+                                                   inImageView:self.avatarImg];
 }
 
 - (void)refreshByGroup:(BMXGroup *)group {
-    
-    self.avatarImg.image = [UIImage imageNamed:@"group_placeHo"]; 
     self.nicknameLabel.text = group.name;
-    
-    if (group.avatarThumbnailPath > 0 && [[NSFileManager defaultManager] fileExistsAtPath:group.avatarThumbnailPath]) {
-        self.avatarImg.image = [UIImage imageWithContentsOfFile:group.avatarThumbnailPath];
-    }else {
-        [[[BMXClient sharedClient] groupService] downloadAvatarWithGroup:group thumbnail:YES callback:^(int progress){} completion:^(BMXError *error) {
-            if (!error) {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    UIImage *image = [UIImage imageWithContentsOfFile:group.avatarThumbnailPath];
-                    self.avatarImg.image = image;
-                    
-                });
-            }
-        }];
-    }
+    [[MAXAvatarManager sharedManager] showAvatarForGroup:group
+                                                  inImageView:self.avatarImg];
 }
 
 

@@ -41,6 +41,7 @@
 
 - (void) getApplyList {
     BMXGroupList *groupList = [[BMXGroupList alloc] init];
+    [groupList addWithX:self.group];
     [[[BMXClient sharedClient] groupService] getApplicationList:groupList cursor:@"" pageSize:100 completion:^(BMXGroupApplicationPage* res, BMXError *error) {
         if (!error)  {
             NSMutableArray *applicationList = [[NSMutableArray alloc] init];

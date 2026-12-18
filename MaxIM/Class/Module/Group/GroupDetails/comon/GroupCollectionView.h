@@ -22,6 +22,7 @@
 
 -(void) groupMemberCellTouchedRoster:(BMXRosterItem*) roster;
 -(void) groupMemberCellTouchedAdd;
+-(void) groupMemberCellTouchedRemove;
 
 @end
 

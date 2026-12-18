@@ -71,11 +71,18 @@ typedef enum {
  */
 @property (nonatomic, copy) NSString *videoPath;
 
+/** SDK-native card message metadata. */
+@property (nonatomic, assign) BOOL isCard;
+@property (nonatomic, copy) NSString *cardId;
+@property (nonatomic, copy) NSArray<BMXCardItem *> *cardContents;
+
 
 
 // 消息实体
 @property (nonatomic, strong) BMXMessage *messageObjc;
 
 @property (nonatomic, strong) NSIndexPath *indexPath;
+
+- (void)applyCardExtensionFromMessage:(BMXMessage *)message;
 
 @end

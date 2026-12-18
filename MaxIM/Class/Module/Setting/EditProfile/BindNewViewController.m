@@ -61,7 +61,7 @@
         if (result.isOK) {
             [self.navigationController popToRootViewControllerAnimated:YES];
         } else {
-            [HQCustomToast showDialog:result.errmsg];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
 
     } failureBlock:^(NSError * _Nullable error) {

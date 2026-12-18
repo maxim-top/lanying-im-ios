@@ -6,7 +6,17 @@
 //  Copyright © 2018年 hyt. All rights reserved.
 //
 
+#if __has_include(<XCTest/XCTest.h>)
 #import <XCTest/XCTest.h>
+#else
+#warning XCTest is unavailable for this target/build context. MaxIMTests will be skipped.
+#endif
+
+#import "IMAcount.h"
+#import "IMAcountInfoStorage.h"
+#import "ApiResult.h"
+
+#if __has_include(<XCTest/XCTest.h>)
 
 @interface MaxIMTests : XCTestCase
 
@@ -36,4 +46,49 @@
     }];
 }
 
+- (void)testIMAcountPasswordPreservedWhenSavingWithoutPassword {
+    [IMAcountInfoStorage clearObject];
+
+    IMAcount *first = [[IMAcount alloc] init];
+    first.userName = @"u1";
+    first.password = @"p1";
+    first.isLogin = YES;
+    [IMAcountInfoStorage saveObject:first];
+
+    IMAcount *second = [[IMAcount alloc] init];
+    second.userName = @"u1";
+    second.isLogin = YES;
+    [IMAcountInfoStorage saveObject:second];
+
+    IMAcount *loaded = [IMAcountInfoStorage loadObject];
+    XCTAssertEqualObjects(loaded.password, @"p1");
+}
+
+- (void)testApiResultLocalizedErrorMessageUsesLocalizedAppErrorCode {
+    ApiResult *result = [[ApiResult alloc] initWithDictionary:@{
+        @"code": @11027,
+        @"message": @"raw backend message"
+    }];
+
+    XCTAssertEqualObjects([result localizedErrorMessage], @"Service is not enabled.");
+}
+
+- (void)testApiResultLocalizedErrorMessageFallsBackToBackendMessage {
+    ApiResult *result = [[ApiResult alloc] initWithDictionary:@{
+        @"code": @99999,
+        @"message": @"backend fallback"
+    }];
+
+    XCTAssertEqualObjects([result localizedErrorMessage], @"backend fallback");
+}
+
+- (void)testApiResultLocalizedErrorMessageFallsBackToUnknownError {
+    ApiResult *result = [[ApiResult alloc] initWithDictionary:@{
+        @"code": @99999
+    }];
+
+    XCTAssertEqualObjects([result localizedErrorMessage], NSLocalizedString(@"unknown_error", @"Unknown Error"));
+}
+
 @end
+#endif

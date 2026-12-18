@@ -75,11 +75,10 @@
         [[[BMXClient sharedClient] rosterService] downloadAvatarWithItem:roster thumbnail:YES callback:^(int progress) {
             
         }  completion:^(BMXError *error) {
-            if (!error) {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    _avatar.image = image;
-                });
-            }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                UIImage *downloadedImage = [UIImage imageWithContentsOfFile:roster.avatarThumbnailPath];
+                _avatar.image = downloadedImage ?: [UIImage imageNamed:@"contact_placeholder"];
+            });
         }];
     }else {
         _avatar.image = image;
@@ -103,11 +102,10 @@
         [[[BMXClient sharedClient] rosterService] downloadAvatarWithItem:roster thumbnail:YES callback:^(int progress) {
             
         }  completion:^(BMXError *error) {
-            if (!error) {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    _avatar.image = image;
-                });
-            }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                UIImage *downloadedImage = [UIImage imageWithContentsOfFile:roster.avatarThumbnailPath];
+                _avatar.image = downloadedImage ?: [UIImage imageNamed:@"contact_placeholder"];
+            });
         }];
     }else {
         _avatar.image = image;

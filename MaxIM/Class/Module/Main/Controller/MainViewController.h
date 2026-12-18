@@ -14,6 +14,9 @@
 
 //@property (nonatomic, assign) BOOL conversationFinish;
 
+// Permanently retire this page before changing accounts or replacing the root.
+- (void)stopAccountActivity;
+
 - (void)getAllConversations;
 
 - (void)updateConversationWithRosterItem:(BMXRosterItem *)roster;
@@ -25,5 +28,7 @@
 - (void)sendNewMessage:(BMXMessage *)message;
 
 - (void)scrollToLastUnread:(BOOL)animated;
+
+- (void)updateNetworkConnectionStatus:(BMXConnectStatus)status;
 
 @end

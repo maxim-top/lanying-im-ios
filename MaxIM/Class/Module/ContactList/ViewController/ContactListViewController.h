@@ -12,6 +12,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface ContactListViewController : UIViewController
 
+- (void)stopAccountActivity;
+
 - (void)contactRefreshIfNeededToast:(BOOL)isNeed;
 
 @end

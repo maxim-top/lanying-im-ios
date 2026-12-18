@@ -23,6 +23,7 @@
 #import "CallViewController.h"
 #import "IMAcount.h"
 #import "IMAcountInfoStorage.h"
+#import "SupportsStorage.h"
 #import "CopyableLabel.h"
 #import "MAXUtils.h"
 
@@ -37,6 +38,7 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
 @property (nonatomic, strong) UIButton *beginChatButton;
 @property (nonatomic, strong) UIImageView *avatarImageView;
 @property (nonatomic, strong) CopyableLabel *nameLabel;
+@property (nonatomic, strong) UILabel *supportSourceLabel;
 @property (nonatomic, strong) UILabel *userIDLabelCap;
 @property (nonatomic, strong) CopyableLabel *userIDLabel;
 @property (nonatomic, strong) NSArray *cellDataArray;
@@ -45,10 +47,18 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
 @property (nonatomic, strong) UIButton *startChatButton;
 @property (nonatomic, strong) UIButton *videoCallButton;
 @property (nonatomic, strong) UIButton *voiceCallButton;
+@property (nonatomic, assign) BOOL isInBlacklist;
+@property (nonatomic, assign) BOOL conversationPinned;
+@property (nonatomic, assign) BOOL pinStateLoaded;
+@property (nonatomic, assign) BOOL pinRequestInFlight;
 
 @end
 
 @implementation ChatRosterProfileViewController
+
+- (BOOL)shouldShowContactActionButtons {
+    return self.currentRoster.relation == BMXRosterItem_RosterRelation_Friend;
+}
 
 - (instancetype)initWithRoster:(BMXRosterItem *)roster {
     if (self = [super init]) {
@@ -73,6 +83,8 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
         self.nameLabel.text = [MAXUtils getRosterDisplayName:self.currentRoster];
         [self.nameLabel sizeToFit];
     }
+    self.supportSourceLabel.text = [self supportSourceText];
+    self.supportSourceLabel.hidden = self.supportSourceLabel.text.length == 0;
     
     self.userIDLabel.text = [NSString stringWithFormat:@"%lld", self.currentRoster.rosterId];
     [self.userIDLabelCap sizeToFit];
@@ -82,6 +94,8 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
     [self.tableView reloadData];
     
     [self getRosterInfo:NO];
+    [self getBlacklistInfo];
+    [self loadConversationPinState];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self getRosterInfo:YES];
     });
@@ -117,6 +131,7 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
     [[[BMXClient sharedClient] rosterService] searchWithRosterId:self.currentRoster.rosterId forceRefresh:forceUpdate completion:^(BMXRosterItem *item, BMXError *error) {
         if (!error) {
             self.currentRoster = item;
+            [self setupFooterView];
             [self.tableView reloadData];
         }
     }];
@@ -128,7 +143,89 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
     for (NSDictionary *dic in configDic[@"cells"]) {
         [dataArray addObject:dic];
     }
+    [dataArray addObject:@{
+        @"type": NSLocalizedString(@"Pin_conversation", @"置顶会话"),
+        @"control": @"1"
+    }];
+    [dataArray addObject:@{
+        @"type": NSLocalizedString(@"Add_to_blacklist", @"加入黑名单"),
+        @"control": @"1"
+    }];
     return dataArray;
+}
+
+- (void)loadConversationPinState {
+    self.pinStateLoaded = NO;
+    __weak typeof(self) weakSelf = self;
+    [[[BMXClient sharedClient] chatService] getPinnedConversationListWithCompletion:^(ListOfLongLong *res, BMXError *error) {
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf || (error && error.errorCode != BMXErrorCode_NoError)) {
+            return;
+        }
+        BOOL pinned = NO;
+        for (int i = 0; i < res.size; i++) {
+            long long *conversationId = [res get:i];
+            if (conversationId && *conversationId == strongSelf.currentRoster.rosterId) {
+                pinned = YES;
+                break;
+            }
+        }
+        strongSelf.conversationPinned = pinned;
+        strongSelf.pinStateLoaded = YES;
+        [strongSelf.tableView reloadData];
+    }];
+}
+
+- (void)setConversationPinned:(BOOL)pinned switcher:(UISwitch *)switcher {
+    if (self.pinRequestInFlight) {
+        [switcher setOn:self.conversationPinned animated:YES];
+        return;
+    }
+    self.pinRequestInFlight = YES;
+    switcher.enabled = NO;
+    __weak typeof(self) weakSelf = self;
+    void (^completion)(BMXError *) = ^(BMXError *error) {
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf) {
+            return;
+        }
+        strongSelf.pinRequestInFlight = NO;
+        if (error && error.errorCode != BMXErrorCode_NoError) {
+            NSString *messageKey = pinned ? @"conversation_pin_failed" : @"conversation_unpin_failed";
+            [HQCustomToast showDialog:NSLocalizedString(messageKey, @"会话置顶操作失败") time:1.0f];
+            [strongSelf.tableView reloadData];
+            return;
+        }
+        strongSelf.conversationPinned = pinned;
+        [strongSelf.tableView reloadData];
+    };
+
+    BMXChatService *chatService = [[BMXClient sharedClient] chatService];
+    if (pinned) {
+        [chatService pinConversationWithConversationId:self.currentRoster.rosterId completion:completion];
+    } else {
+        [chatService unpinConversationWithConversationId:self.currentRoster.rosterId completion:completion];
+    }
+}
+
+- (void)getBlacklistInfo {
+    [[[BMXClient sharedClient] rosterService] getBlockList:NO completion:^(ListOfLongLong *blockList, BMXError *error) {
+        if (error) {
+            return;
+        }
+        BOOL inBlacklist = NO;
+        unsigned long size = blockList.size;
+        for (int i = 0; i < size; i++) {
+            long long rosterId = *[blockList get:i];
+            if (rosterId == self.currentRoster.rosterId) {
+                inBlacklist = YES;
+                break;
+            }
+        }
+        self.isInBlacklist = inBlacklist;
+        [self setupFooterView];
+        [self.tableView reloadData];
+    }];
 }
 
 - (NSDictionary *)readLocalFileWithName:(NSString *)name {
@@ -137,12 +234,52 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
     return [NSJSONSerialization JSONObjectWithData:data options:kNilOptions error:nil];
 }
 
+- (NSString *)supportSourceText {
+    NSString *source = [self supportSourceValue];
+    if (!source.length) {
+        return @"";
+    }
+    return [NSString stringWithFormat:@"🛡️ %@", [self displayTextForSupportSource:source]];
+}
+
+- (NSString *)supportSourceValue {
+    NSArray *supports = [SupportsStorage loadObject];
+    if (![supports isKindOfClass:[NSArray class]]) {
+        return @"";
+    }
+    for (NSDictionary *support in supports) {
+        if (![support isKindOfClass:[NSDictionary class]]) {
+            continue;
+        }
+        long long userId = [[NSString stringWithFormat:@"%@", support[@"user_id"]] longLongValue];
+        if (userId == self.currentRoster.rosterId) {
+            NSString *source = [NSString stringWithFormat:@"%@", support[@"source"]];
+            return source.length ? source : @"";
+        }
+    }
+    return @"";
+}
+
+- (NSString *)displayTextForSupportSource:(NSString *)source {
+    if ([source isEqualToString:@"official"]) {
+        return NSLocalizedString(@"support_source_official", @"官方客服");
+    }
+    if ([source isEqualToString:@"chatbot"]) {
+        return NSLocalizedString(@"support_source_chatbot", @"智能消息");
+    }
+    if ([source isEqualToString:@"clawchat"]) {
+        return NSLocalizedString(@"support_source_clawchat", @"龙虾会话");
+    }
+    return source;
+}
+
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     NSDictionary *dic = self.cellDataArray[indexPath.row];
     TitleSwitchTableViewCell *cell = [TitleSwitchTableViewCell cellWithTableView:tableView];
     cell.delegate = self;
     cell.titleLabel.text = dic[@"type"];
     [cell.mswitch setHidden:YES];
+    cell.mswitch.enabled = YES;
 //    if ([dic[@"type"] isEqualToString:@"ID"]) {
 //        cell.contentLabel.text = [NSString stringWithFormat:@"%lld", self.currentRoster.rosterId];
 //    } else
@@ -168,6 +305,17 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
             cell.accessoryType = UITableViewCellAccessoryNone;
         }
         [cell.mswitch setOn:self.currentRoster.isMuteNotification];
+    } else if ([dic[@"type"] isEqualToString:NSLocalizedString(@"Add_to_blacklist", @"加入黑名单")]) {
+        cell.contentLabel.text = @"";
+        [cell.mswitch setHidden:NO];
+        cell.accessoryType = UITableViewCellAccessoryNone;
+        [cell.mswitch setOn:self.isInBlacklist];
+    } else if ([dic[@"type"] isEqualToString:NSLocalizedString(@"Pin_conversation", @"置顶会话")]) {
+        cell.contentLabel.text = @"";
+        [cell.mswitch setHidden:NO];
+        cell.accessoryType = UITableViewCellAccessoryNone;
+        [cell.mswitch setOn:self.conversationPinned];
+        cell.mswitch.enabled = self.pinStateLoaded && !self.pinRequestInFlight;
     }
     return cell;
 }
@@ -178,7 +326,7 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
     NSString *str = dic[@"type"];
     BOOL state = mswtich.on ? YES : NO;
     if ([str isEqualToString:NSLocalizedString(@"Do-Not-Disturb", @"消息免打扰")]) {
-    [[[BMXClient sharedClient] rosterService] setItemMuteNotification:self.currentRoster status:state completion:^(BMXError *error) {
+        [[[BMXClient sharedClient] rosterService] setItemMuteNotification:self.currentRoster status:state completion:^(BMXError *error) {
             if (!error) {
                 MAXLog(@"设置成功");
                 [HQCustomToast showDialog:NSLocalizedString(@"Set_successfully", @"设置成功")];
@@ -186,6 +334,24 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
                 MAXLog(@"设置失败");
             }
         }];
+    } else if ([str isEqualToString:NSLocalizedString(@"Pin_conversation", @"置顶会话")]) {
+        [self setConversationPinned:state switcher:mswtich];
+    } else if ([str isEqualToString:NSLocalizedString(@"Add_to_blacklist", @"加入黑名单")]) {
+        void (^completion)(BMXError *) = ^(BMXError *error) {
+            if (!error) {
+                self.isInBlacklist = state;
+                [HQCustomToast showDialog:NSLocalizedString(@"Set_successfully", @"设置成功")];
+                [self.navigationController popViewControllerAnimated:YES];
+            } else {
+                [mswtich setOn:!state animated:YES];
+                MAXLog(@"设置失败");
+            }
+        };
+        if (state) {
+            [[[BMXClient sharedClient] rosterService] blockWithRosterId:self.currentRoster.rosterId completion:completion];
+        } else {
+            [[[BMXClient sharedClient] rosterService] unblockWithRosterId:self.currentRoster.rosterId completion:completion];
+        }
     }
 }
 
@@ -318,8 +484,6 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
         _tableView.tableHeaderView.bmx_height = 120.f;
         [self setupFooterView];
         _tableView.tableFooterView = self.footerView;
-        int numFooterButtons = self.currentRoster.relation == BMXRosterItem_RosterRelation_Friend ? 3 : 2;
-        _tableView.tableFooterView.bmx_height = FOOTER_BUTTON_HEIGHT*numFooterButtons + FOOTER_BUTTON_PADDING*(numFooterButtons+1);
 
         [self.view addSubview:_tableView];
     }
@@ -327,7 +491,7 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
 }
 
 - (void)setUpNavItem{
-    if (self.currentRoster.relation != BMXRosterItem_RosterRelation_Friend) {
+    if (self.currentRoster.relation == BMXRosterItem_RosterRelation_Stranger || self.currentRoster.relation == BMXRosterItem_RosterRelation_Deleted) {
         [self setNavigationBarTitle:[MAXUtils getRosterDisplayName:self.currentRoster] navLeftButtonIcon:@"blackback" navRightButtonIcon:@"contact_add"];
         [self.navRightButton addTarget:self action:@selector(onAddContact) forControlEvents:UIControlEventTouchUpInside];
     }else{
@@ -353,17 +517,32 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
     
     [self avatarImageView];
     [self nameLabel];
+    [self supportSourceLabel];
     [self userIDLabelCap];
     [self userIDLabel];
 }
 
 - (void)setupFooterView {
-    if (self.currentRoster.relation == BMXRosterItem_RosterRelation_Friend) {
+    if ([self shouldShowContactActionButtons]) {
         self.footerView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, MAXScreenW, 120.f)];
         self.footerView.backgroundColor = [UIColor lh_colorWithHex:0xf8f8f8];
+        self.startChatButton = nil;
+        self.videoCallButton = nil;
+        self.voiceCallButton = nil;
         [self startChatButton];
         [self videoCallButton];
         [self voiceCallButton];
+        int numFooterButtons = 3;
+        self.footerView.bmx_height = FOOTER_BUTTON_HEIGHT*numFooterButtons + FOOTER_BUTTON_PADDING*(numFooterButtons+1);
+    } else {
+        self.footerView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, MAXScreenW, 0.01f)];
+        self.footerView.backgroundColor = [UIColor clearColor];
+        self.startChatButton = nil;
+        self.videoCallButton = nil;
+        self.voiceCallButton = nil;
+    }
+    if (_tableView) {
+        _tableView.tableFooterView = self.footerView;
     }
 }
 
@@ -451,10 +630,27 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
         CGFloat nameLabelRight = 15;
 
         _nameLabel.bmx_left = self.avatarImageView.bmx_right + nameLabelRight;
-        _nameLabel.size = CGSizeMake(MAXScreenW - nameLabelRight * 2 - _nameLabel.bmx_left, 30);
-        _nameLabel.bmx_top = self.avatarImageView.bmx_top + 3;
+        _nameLabel.size = CGSizeMake(MAXScreenW - nameLabelRight * 2 - _nameLabel.bmx_left, 20);
+        _nameLabel.bmx_top = self.avatarImageView.bmx_top - 3;
     }
     return _nameLabel;
+}
+
+- (UILabel *)supportSourceLabel {
+    if (!_supportSourceLabel) {
+        _supportSourceLabel = [[UILabel alloc] init];
+        [self.headerView addSubview:_supportSourceLabel];
+        _supportSourceLabel.font = [UIFont systemFontOfSize:16];
+        _supportSourceLabel.textColor = [UIColor blackColor];
+        _supportSourceLabel.textAlignment = NSTextAlignmentLeft;
+        _supportSourceLabel.numberOfLines = 1;
+        
+        CGFloat nameLabelRight = 15;
+        _supportSourceLabel.bmx_left = self.avatarImageView.bmx_right + nameLabelRight;
+        _supportSourceLabel.size = CGSizeMake(MAXScreenW - nameLabelRight * 2 - _supportSourceLabel.bmx_left, 20);
+        _supportSourceLabel.bmx_top = self.userIDLabelCap.bmx_bottom + 3;
+    }
+    return _supportSourceLabel;
 }
 
 - (UILabel *)userIDLabelCap {
@@ -468,8 +664,8 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
         [_userIDLabelCap sizeToFit];
         
         CGFloat nameLabelRight = 15;
-        _userIDLabelCap.size = CGSizeMake(25, 30);
-        _userIDLabelCap.bmx_top = self.nameLabel.bmx_bottom + 5;
+        _userIDLabelCap.size = CGSizeMake(25, 20);
+        _userIDLabelCap.bmx_top = self.nameLabel.bmx_bottom + 9;
         _userIDLabelCap.bmx_left = self.avatarImageView.bmx_right + nameLabelRight;
     }
     return _userIDLabelCap;
@@ -485,7 +681,7 @@ static const float FOOTER_BUTTON_PADDING = 10.0f;
         _userIDLabel.textAlignment = NSTextAlignmentLeft;
         [_userIDLabel sizeToFit];
         
-        _userIDLabel.size = CGSizeMake(50, 30);
+        _userIDLabel.size = CGSizeMake(50, 20);
         _userIDLabel.bmx_top = self.userIDLabelCap.bmx_top;
         _userIDLabel.bmx_left = self.userIDLabelCap.bmx_right + 1;
     }

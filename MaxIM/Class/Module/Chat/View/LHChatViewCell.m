@@ -38,6 +38,22 @@ CGFloat const SEND_STATUS_SIZE = 20.0f;
 
 - (void)layoutSubviews {
     [super layoutSubviews];
+    if (self.isEditing) {
+        for (UIView *subview in self.subviews) {
+            NSString *clsName = NSStringFromClass([subview class]);
+            if ([clsName containsString:@"EditControl"]) {
+                subview.transform = CGAffineTransformMakeScale(0.82, 0.82);
+                CGRect editFrame = subview.frame;
+                editFrame.origin.x = MAX(2.0, editFrame.origin.x - 8.0);
+                subview.frame = editFrame;
+                break;
+            }
+        }
+        CGRect contentFrame = self.contentView.frame;
+        contentFrame.origin.x = MAX(0.0, contentFrame.origin.x - 20.0);
+        contentFrame.size.width = MAX(0.0, CGRectGetWidth(self.bounds) - CGRectGetMinX(contentFrame));
+        self.contentView.frame = contentFrame;
+    }
     _content = self.messageModel.content;
     _status = self.messageModel.status;
     CGRect bubbleFrame = _bubbleView.frame;
@@ -134,8 +150,12 @@ CGFloat const SEND_STATUS_SIZE = 20.0f;
     self.self.messageModel.status = MessageDeliveryState_Delivering;
     [self layoutSubviews];
     
-    [[[BMXClient sharedClient] chatService]resendMessageWithMsg:self.messageModel.messageObjc completion:^(BMXError *aError) {
-    }];
+    if ([self.messageModel.messageObjc bmx_isCardMessage]) {
+        [[[BMXClient sharedClient] chatService] bmx_sendCardMessageWithMsg:self.messageModel.messageObjc];
+    } else {
+        [[[BMXClient sharedClient] chatService]resendMessageWithMsg:self.messageModel.messageObjc completion:^(BMXError *aError) {
+        }];
+    }
 }
 
 #pragma mark - private

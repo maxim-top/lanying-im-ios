@@ -25,6 +25,7 @@
 #import "UIViewController+CustomNavigationBar.h"
 #import <floo-ios/floo_proxy.h>
 #import "MAXUtils.h"
+#import "MAXAvatarManager.h"
 
 
 @interface SearchContentViewController () <UITextFieldDelegate, UITableViewDelegate, UITableViewDataSource>
@@ -278,33 +279,15 @@
         
         BMXRosterItem *roster = self.resultArray[indexPath.row];
         cell.titleLabel.text = [MAXUtils getRosterDisplayName:roster];
-        cell.avatarImageView.image = [UIImage imageNamed:@"contact_placeholder"];
-        
-        UIImage *image = [UIImage imageWithContentsOfFile:roster.avatarThumbnailPath];
-        if (!image) {
-            
-            [[[BMXClient sharedClient] rosterService] downloadAvatarWithItem:roster thumbnail:YES callback:^(int progress) {
-                
-            }  completion:^(BMXError *error) {
-                if (!error) {
-                    UIImage *image = [UIImage imageWithContentsOfFile:roster.avatarThumbnailPath];
-                    dispatch_async(dispatch_get_main_queue(), ^{
-                        cell.avatarImageView.image = image;
-                    });
-                }
-            }];
-        }else {
-            
-            dispatch_async(dispatch_get_main_queue(), ^{
-                cell.avatarImageView.image = image;
-            });
-        }
+        [[MAXAvatarManager sharedManager] showAvatarForRoster:roster
+                                                       inImageView:cell.avatarImageView];
         
     } else {
         
         BMXGroup *group = self.resultArray[indexPath.row];
         cell.titleLabel.text = group.name != nil ? group.name : NSLocalizedString(@"No_name_for_now", @"暂无名字");
-        cell.avatarImageView.image = [UIImage imageNamed:@"group_placeHo"];
+        [[MAXAvatarManager sharedManager] showAvatarForGroup:group
+                                                      inImageView:cell.avatarImageView];
     }
     
     BMXMessage *message = self.messageArray[indexPath.row];

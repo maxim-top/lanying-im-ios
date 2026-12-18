@@ -72,7 +72,7 @@
             changePwdVC.sign = result.resultData[@"sign"];
             [self.navigationController pushViewController:changePwdVC animated:YES];
         } else {
-            [HQCustomToast showDialog:result.errmsg];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
     } failureBlock:^(NSError * _Nullable error) {
         [HQCustomToast showNetworkError];
@@ -89,7 +89,7 @@
             vc.sign = result.resultData[@"sign"];
             [self.navigationController pushViewController:vc animated:YES];
         } else {
-            [HQCustomToast showDialog:result.errmsg];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
         
     } failureBlock:^(NSError * _Nullable error) {

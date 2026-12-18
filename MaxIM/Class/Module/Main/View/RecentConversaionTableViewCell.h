@@ -28,6 +28,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) UIImageView *recordImageview;
 @property (nonatomic, strong) UILabel *dotLabel;
 @property (nonatomic, strong) UIImageView *dotView;
+@property (nonatomic, assign, getter=isSeparatorHidden) BOOL separatorHidden;
 
 + (instancetype)cellWithTableview:(UITableView *)tableview;
 - (void)refreshByConversation:(BMXConversation *)conversationd;

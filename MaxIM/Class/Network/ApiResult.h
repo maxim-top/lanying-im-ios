@@ -24,5 +24,6 @@
 
 - (BOOL)isOK;
 - (BOOL)isInfoChange;
+- (NSString *)localizedErrorMessage;
 - (instancetype)initWithDictionary:(NSDictionary*)dic;
 @end

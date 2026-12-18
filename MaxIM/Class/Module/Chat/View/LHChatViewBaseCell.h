@@ -23,6 +23,7 @@
 @property (nonatomic, strong) LHChatBaseBubbleView *bubbleView;   //内容区域
 
 @property (nonatomic, strong) LHMessageModel *messageModel;
+@property (nonatomic, assign) BOOL hideMemberInfo;
 
 - (id)initWithMessageModel:(LHMessageModel *)model hideMemberInfo:(BOOL)hideMemberInfo reuseIdentifier:(NSString *)reuseIdentifier;
 - (void)setupSubviewsForMessageModel:(LHMessageModel *)model;

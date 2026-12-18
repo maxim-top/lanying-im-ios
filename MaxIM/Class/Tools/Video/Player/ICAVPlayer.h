@@ -38,6 +38,9 @@
 
 - (void)paly;
 
+- (void)embedInView:(UIView *)container;
+- (void)stop;
+
 /**
  *  给一个本地视频url
  */

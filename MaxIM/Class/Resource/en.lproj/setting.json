@@ -3,60 +3,82 @@
     "cells":
     [{
         "type": "Switch Account",
-        "control": "0"
+        "control": "0",
+        "id": "switch_account"
     },{
         "type": "Push Notifications",
-        "control": "1"
-    },
-    {
-        "type": "Show Preview Text",
-        "control": "1"
-    },
-    {
-        "type": "Sound",
-        "control": "1"
-    },
-    {
-        "type": "Vibrate",
-        "control": "1"
+        "control": "0",
+        "id": "push_settings"
     },
     {
         "type": "Download Thumbnail and Audio",
-        "control": "1"
+        "control": "1",
+        "id": "download_thumbnail_audio"
     },
     {
         "type": "Render text message in markdown format",
-        "control": "1"
+        "control": "1",
+        "id": "render_markdown"
     },
     {
         "type": "Accept Group Invitation",
-        "control": "1"
+        "control": "1",
+        "id": "accept_group_invitation"
     },
     {
         "type": "My Profile",
-        "control": "0"
-        
+        "control": "0",
+        "id": "my_profile"
+
     },
     {
         "type": "Blacklist",
-        "control": "0"
-        
+        "control": "0",
+        "id": "blacklist"
+
+    },
+    {
+        "type": "RTC Settings",
+        "control": "0",
+        "id": "rtc_settings"
+
+    },
+    {
+        "type": "User Service",
+        "control": "0",
+        "id": "user_service"
+
+    },
+    {
+        "type": "Privacy Policy",
+        "control": "0",
+        "id": "privacy_policy"
+
     },
     {
         "type": "Language",
-        "control": "alert"
+        "control": "alert",
+        "id": "language"
     },
     {
         "type": "Device Management",
-        "control": "0"
+        "control": "0",
+        "id": "device_management"
+    },
+    {
+        "type": "Rate on the App Store",
+        "control": "0",
+        "id": "review_app_store"
     },
     {
         "type": "About",
-        "control": "0"
+        "control": "0",
+        "id": "about_us"
     },
     {
         "type": "Delete Account",
-        "control": "0"
+        "control": "0",
+        "id": "delete_account"
     }
     ]
     

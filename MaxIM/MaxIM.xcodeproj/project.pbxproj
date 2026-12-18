@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		09120B832967484D8775B47A /* JoinGroupViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 6EB8E4A00C04495493C3CFDE /* JoinGroupViewController.m */; };
 		4815431121E290790082E38D /* UIButton+Extention.m in Sources */ = {isa = PBXBuildFile; fileRef = 4815430F21E290790082E38D /* UIButton+Extention.m */; };
 		4815431721E7AD520082E38D /* TransterViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 4815431621E7AD520082E38D /* TransterViewController.m */; };
 		4832591C21CE4FA50061D47F /* BMXRecoderTools.m in Sources */ = {isa = PBXBuildFile; fileRef = 4832591B21CE4FA50061D47F /* BMXRecoderTools.m */; };
@@ -17,17 +18,20 @@
 		4849CD7121A52C36006CB41D /* MAXTabBarController.m in Sources */ = {isa = PBXBuildFile; fileRef = 4849CD2B21A52C36006CB41D /* MAXTabBarController.m */; };
 		4849CD8821A52C36006CB41D /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 4849CD6D21A52C36006CB41D /* AppDelegate.m */; };
 		4849CD8C21A52CBC006CB41D /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 4849CD8A21A52CBC006CB41D /* main.m */; };
+		4849CDD021A52C36006CB41D /* MAXVoIPPushManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 4849CDCF21A52C36006CB41D /* MAXVoIPPushManager.m */; };
 		4877EB0821A58D37000F2FF5 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4877EB0421A58D37000F2FF5 /* LaunchScreen.storyboard */; };
 		4877EB0921A58D37000F2FF5 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4877EB0621A58D37000F2FF5 /* Main.storyboard */; };
 		488665E621A577F5003110D4 /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 488665E521A577F5003110D4 /* CoreFoundation.framework */; };
+		488665E821A577F5003110D4 /* PushKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 488665E721A577F5003110D4 /* PushKit.framework */; };
 		48BE996C21CFE2870042A535 /* ICDocumentCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 48BE996921CFE2870042A535 /* ICDocumentCell.m */; };
 		48BE996D21CFE2870042A535 /* ICDocumentViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 48BE996A21CFE2870042A535 /* ICDocumentViewController.m */; };
 		48BE996E21CFE2870042A535 /* ICFileScanController.m in Sources */ = {isa = PBXBuildFile; fileRef = 48BE996B21CFE2870042A535 /* ICFileScanController.m */; };
 		48BE997121CFF0F30042A535 /* MAXGlobalTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 48BE997021CFF0F30042A535 /* MAXGlobalTool.m */; };
-		48DB81052C52655AF17E1D76 /* libPods-MaxIMUITests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1F3A27BD130E6EF806486957 /* libPods-MaxIMUITests.a */; };
 		48FB3E8A2193F4FD007740F4 /* MaxIMTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 48FB3E892193F4FD007740F4 /* MaxIMTests.m */; };
 		48FB3E952193F4FD007740F4 /* MaxIMUITests.m in Sources */ = {isa = PBXBuildFile; fileRef = 48FB3E942193F4FD007740F4 /* MaxIMUITests.m */; };
 		48FBBC6121A5852E00DB875A /* AssetsLibrary.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 48FBBC6021A5852D00DB875A /* AssetsLibrary.framework */; };
+		6D97AF23F36111CEB16E180A /* libPods-MaxIM-MaxIMUITests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 4618B0172660BC7AAAA0B89D /* libPods-MaxIM-MaxIMUITests.a */; };
+		A6C805042F12345600ABCDEF /* MAXAvatarManager.m in Sources */ = {isa = PBXBuildFile; fileRef = A6C805032F12345600ABCDEF /* MAXAvatarManager.m */; };
 		AF226BF028588778005C5C7F /* about.png in Resources */ = {isa = PBXBuildFile; fileRef = AF226BF228588778005C5C7F /* about.png */; };
 		AF241CF92E65AE2600D8F260 /* LHChatBarEmoticonView.m in Sources */ = {isa = PBXBuildFile; fileRef = AF241CF82E65AE2600D8F260 /* LHChatBarEmoticonView.m */; };
 		AF30A8AE2EE3241300780892 /* UserVerificationByIdNumber.m in Sources */ = {isa = PBXBuildFile; fileRef = AF30A8AD2EE3241300780892 /* UserVerificationByIdNumber.m */; };
@@ -41,13 +45,16 @@
 		AF3E6C4F27D3BAED00D016C7 /* chatdetailproiledetail.json in Resources */ = {isa = PBXBuildFile; fileRef = AF3E6C5127D3BAED00D016C7 /* chatdetailproiledetail.json */; };
 		AF3E6C5327D3BB3400D016C7 /* searchDetailProfiledetail.json in Resources */ = {isa = PBXBuildFile; fileRef = AF3E6C5527D3BB3400D016C7 /* searchDetailProfiledetail.json */; };
 		AF3E6C5727D3BB6200D016C7 /* SystemRosterProfile.json in Resources */ = {isa = PBXBuildFile; fileRef = AF3E6C5927D3BB6200D016C7 /* SystemRosterProfile.json */; };
-		AF48D9B32AB1BF1200C14967 /* MMMarkdown.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF48D9AF2AB1B80400C14967 /* MMMarkdown.framework */; };
-		AF48D9B42AB1BF1200C14967 /* MMMarkdown.framework in CopyFiles */ = {isa = PBXBuildFile; fileRef = AF48D9AF2AB1B80400C14967 /* MMMarkdown.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		AF4B381228C1B6EE0043ADA4 /* MAXUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = AF4B380828C1B6EE0043ADA4 /* MAXUtils.m */; };
 		AF4C019728461BC400B8913D /* LanyingLangManager.m in Sources */ = {isa = PBXBuildFile; fileRef = AF4C019328461ACC00B8913D /* LanyingLangManager.m */; };
 		AF4C80A729261BC200ADBA82 /* CallView.m in Sources */ = {isa = PBXBuildFile; fileRef = AF3CC7D028E599BE0026EF89 /* CallView.m */; };
 		AF4C80A829261BC600ADBA82 /* CallViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = AF3CC7D128E599BE0026EF89 /* CallViewController.m */; };
 		AF4CFE3E2BF2605500326104 /* AllowLoginWithQRCodeApi.m in Sources */ = {isa = PBXBuildFile; fileRef = AF4CFE3D2BF2605500326104 /* AllowLoginWithQRCodeApi.m */; };
+		AF4E4B7E2F6B24FB00FD2EB3 /* MAXQuickReplyEditorViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = AF4E4B782F6B24FB00FD2EB3 /* MAXQuickReplyEditorViewController.m */; };
+		AF4E4B7F2F6B24FB00FD2EB3 /* MAXQuickReplyModels.m in Sources */ = {isa = PBXBuildFile; fileRef = AF4E4B7A2F6B24FB00FD2EB3 /* MAXQuickReplyModels.m */; };
+		AF4E4B802F6B24FB00FD2EB3 /* MAXQuickReplyViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = AF4E4B7C2F6B24FB00FD2EB3 /* MAXQuickReplyViewController.m */; };
+		AF4E4B862F6B254700FD2EB3 /* QuickReplyApi.m in Sources */ = {isa = PBXBuildFile; fileRef = AF4E4B852F6B254700FD2EB3 /* QuickReplyApi.m */; };
+		AF4E4B892F6B257600FD2EB3 /* QuickReplyStorage.m in Sources */ = {isa = PBXBuildFile; fileRef = AF4E4B882F6B257600FD2EB3 /* QuickReplyStorage.m */; };
 		AF4EA2392AACCDF4004486AC /* AppIDListStorage.m in Sources */ = {isa = PBXBuildFile; fileRef = AF4EA2372AACCDF3004486AC /* AppIDListStorage.m */; };
 		AF51DDEB29CEDAA8006656CD /* bell.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = AF51DDEA29CEDAA8006656CD /* bell.mp3 */; };
 		AF51DDEC29CEDAA8006656CD /* bell.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = AF51DDEA29CEDAA8006656CD /* bell.mp3 */; };
@@ -58,12 +65,15 @@
 		AF6EF5912DD1E38200B61D93 /* OnceHappenStorage.m in Sources */ = {isa = PBXBuildFile; fileRef = AF6EF5902DD1E38200B61D93 /* OnceHappenStorage.m */; };
 		AF72C1412ED0B4AC00F2A8AE /* GetDomainAccessibility.m in Sources */ = {isa = PBXBuildFile; fileRef = AF72C1402ED0B4AC00F2A8AE /* GetDomainAccessibility.m */; };
 		AF88CF0B2848AC7300013713 /* NSBundle+LanyingLanguage.m in Sources */ = {isa = PBXBuildFile; fileRef = AF88CF0A2848AC7300013713 /* NSBundle+LanyingLanguage.m */; };
+		AF8C4B862F325E6F005A5594 /* LHChatWebBrowserController.m in Sources */ = {isa = PBXBuildFile; fileRef = AF8C4B852F325E6F005A5594 /* LHChatWebBrowserController.m */; };
 		AF8E57F92AA7428A00CD2C3F /* AppIDViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = AF8E57F82AA7428A00CD2C3F /* AppIDViewController.m */; };
 		AF8F120D27D2045D000C4104 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AF8F120F27D2045D000C4104 /* InfoPlist.strings */; };
 		AF8F121327D20C90000C4104 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = AF8F121527D20C90000C4104 /* Localizable.strings */; };
 		AF923D17281B0725002875A3 /* splash.png in Resources */ = {isa = PBXBuildFile; fileRef = AF923D16281B0724002875A3 /* splash.png */; };
 		AF9376692B1475CA00686883 /* SafariServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF9376682B1475CA00686883 /* SafariServices.framework */; };
 		AF9D7C272E7950D0004EA71E /* BMXError+Description.m in Sources */ = {isa = PBXBuildFile; fileRef = AF9D7C262E7950CC004EA71E /* BMXError+Description.m */; };
+		AFA151422F2E000C00BFE598 /* AppMarketReport.m in Sources */ = {isa = PBXBuildFile; fileRef = AFA151412F2E000C00BFE598 /* AppMarketReport.m */; };
+		AFA151452F2E000C00BFE599 /* AppMarketReviewDecisionApi.m in Sources */ = {isa = PBXBuildFile; fileRef = AFA151442F2E000C00BFE599 /* AppMarketReviewDecisionApi.m */; };
 		AFAA124D2B9A18B100FACC79 /* TextRenderStorage.m in Sources */ = {isa = PBXBuildFile; fileRef = AFAA124C2B9A18B100FACC79 /* TextRenderStorage.m */; };
 		AFBCCC412DFFFB57009A7B4E /* UserVerificationApi.m in Sources */ = {isa = PBXBuildFile; fileRef = AFBCCC402DFFFB57009A7B4E /* UserVerificationApi.m */; };
 		AFBCCC472DFFFC96009A7B4E /* UserVerificationByMobile.m in Sources */ = {isa = PBXBuildFile; fileRef = AFBCCC462DFFFC96009A7B4E /* UserVerificationByMobile.m */; };
@@ -72,6 +82,7 @@
 		AFC92E002AE28A8E00EA3EF0 /* TextLayoutCacheNode.m in Sources */ = {isa = PBXBuildFile; fileRef = AFC92DFF2AE28A8E00EA3EF0 /* TextLayoutCacheNode.m */; };
 		AFC92E0D2AE28B6100EA3EF0 /* TextLayoutCache.m in Sources */ = {isa = PBXBuildFile; fileRef = AFC92E0C2AE28B6100EA3EF0 /* TextLayoutCache.m */; };
 		AFC962762DC2003B00934ADC /* FraudNoticedIdStorage.m in Sources */ = {isa = PBXBuildFile; fileRef = AFC962752DC2003B00934ADC /* FraudNoticedIdStorage.m */; };
+		AFD3D6672F3F66A60089698D /* PushSettingsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = AFD3D6662F3F66A60089698D /* PushSettingsViewController.m */; };
 		AFDB322C2BF3425600B2C8F4 /* SecretInfoAPI.m in Sources */ = {isa = PBXBuildFile; fileRef = AFDB322A2BF3425600B2C8F4 /* SecretInfoAPI.m */; };
 		AFDB32372BF345BA00B2C8F4 /* LanyingLinkInfoAPI.m in Sources */ = {isa = PBXBuildFile; fileRef = AFDB32352BF345BA00B2C8F4 /* LanyingLinkInfoAPI.m */; };
 		AFED17F929A3E15B001A5F8B /* SupportsStorage.m in Sources */ = {isa = PBXBuildFile; fileRef = AFED17F829A3E15B001A5F8B /* SupportsStorage.m */; };
@@ -253,7 +264,6 @@
 		B55900B822D0A7A1003FDA76 /* GroupAddMemberController.m in Sources */ = {isa = PBXBuildFile; fileRef = B559009822D0A7A0003FDA76 /* GroupAddMemberController.m */; };
 		B55900B922D0A7A1003FDA76 /* GroupInviteViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B559009922D0A7A0003FDA76 /* GroupInviteViewController.m */; };
 		B55900BA22D0A7A1003FDA76 /* GroupCreateViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B559009B22D0A7A0003FDA76 /* GroupCreateViewController.m */; };
-		B55900BB22D0A7A1003FDA76 /* GroupListViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B559009C22D0A7A0003FDA76 /* GroupListViewController.m */; };
 		B55900BC22D0A7A1003FDA76 /* GroupListSelectViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B559009D22D0A7A0003FDA76 /* GroupListSelectViewController.m */; };
 		B55900BF22D0A7BA003FDA76 /* ChatRosterProfileViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B55900BE22D0A7BA003FDA76 /* ChatRosterProfileViewController.m */; };
 		B55900C522D0A7E3003FDA76 /* HQCustomToast.m in Sources */ = {isa = PBXBuildFile; fileRef = B55900C122D0A7E2003FDA76 /* HQCustomToast.m */; };
@@ -270,6 +280,7 @@
 		B55FFC772240E4EB00DF0BAB /* ImageIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B55FFC762240E4EB00DF0BAB /* ImageIO.framework */; };
 		B55FFC792240E78300DF0BAB /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B55FFC782240E78300DF0BAB /* QuartzCore.framework */; };
 		B55FFC7B2240E79500DF0BAB /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B55FFC7A2240E79500DF0BAB /* UIKit.framework */; };
+		B55FFC7D2240E79600DF0BAB /* Network.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B55FFC7C2240E79600DF0BAB /* Network.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		B55FFC7E224227F100DF0BAB /* CodeImageViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B55FFC7D224227F100DF0BAB /* CodeImageViewController.m */; };
 		B561638C2293E602005F18BC /* NSString+Extention.m in Sources */ = {isa = PBXBuildFile; fileRef = B561638B2293E602005F18BC /* NSString+Extention.m */; };
 		B561638F22968170005F18BC /* CustomShareViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B561638E22968170005F18BC /* CustomShareViewController.m */; };
@@ -303,7 +314,6 @@
 		B5AAD905238E7A0C0000C7FA /* lauchVideo_750.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = B5AAD904238E7A0C0000C7FA /* lauchVideo_750.mp4 */; };
 		B5AFB2EF2271BCFC00C23559 /* QRCodeLoginApi.m in Sources */ = {isa = PBXBuildFile; fileRef = B5AFB2EE2271BCFC00C23559 /* QRCodeLoginApi.m */; };
 		B5AFB2F22271C32500C23559 /* QRCodeLoginViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B5AFB2F12271C32500C23559 /* QRCodeLoginViewController.m */; };
-		B5AFB2F32274374700C23559 /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 488665E021A577BF003110D4 /* libsqlite3.tbd */; };
 		B5AFB2F622754EE500C23559 /* UIViewController+CustomNavigationBar.m in Sources */ = {isa = PBXBuildFile; fileRef = B5AFB2F522754EE500C23559 /* UIViewController+CustomNavigationBar.m */; };
 		B5AFB3002276E24000C23559 /* WechatApi.m in Sources */ = {isa = PBXBuildFile; fileRef = B5AFB2FF2276E24000C23559 /* WechatApi.m */; };
 		B5AFB3032276F98B00C23559 /* WechatLoginApi.m in Sources */ = {isa = PBXBuildFile; fileRef = B5AFB3022276F98B00C23559 /* WechatLoginApi.m */; };
@@ -314,7 +324,6 @@
 		B5BBCAC022F05C0B00ABADFC /* UIResponder+Router.m in Sources */ = {isa = PBXBuildFile; fileRef = B5BBCABF22F05C0A00ABADFC /* UIResponder+Router.m */; };
 		B5BD462221E6935D009FDB59 /* SearchContentViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B5BD462121E6935D009FDB59 /* SearchContentViewController.m */; };
 		B5BD4D2922C22F6E00B971A7 /* CoreTelephony.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B5BD4D2822C22F6E00B971A7 /* CoreTelephony.framework */; };
-		B5BD85D823162D37007E2BBC /* TransformContactViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B5BD85D723162D36007E2BBC /* TransformContactViewController.m */; };
 		B5C2C0F524F51A1100BC65B9 /* AppDelegate+PushService.m in Sources */ = {isa = PBXBuildFile; fileRef = B5C2C0F424F51A1100BC65B9 /* AppDelegate+PushService.m */; };
 		B5CA74192265B88800EBF04D /* LoginCodeImageViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B5CA74182265B88800EBF04D /* LoginCodeImageViewController.m */; };
 		B5CA741C2265BC0200EBF04D /* LoginQRCodeInfoApi.m in Sources */ = {isa = PBXBuildFile; fileRef = B5CA741B2265BC0200EBF04D /* LoginQRCodeInfoApi.m */; };
@@ -336,9 +345,15 @@
 		B5F17B8821C2551A00B613A9 /* RosterSearchViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B5F17B8221C2551A00B613A9 /* RosterSearchViewController.m */; };
 		B5F17B8921C2551A00B613A9 /* ContactListViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B5F17B8321C2551A00B613A9 /* ContactListViewController.m */; };
 		B5F21D41230EACB600F6CA4B /* GroupAlreadyReadListViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B5F21D40230EACB600F6CA4B /* GroupAlreadyReadListViewController.m */; };
+		B5F3C1B72F0A222200AAA111 /* ScanLoginStorage.m in Sources */ = {isa = PBXBuildFile; fileRef = B5F3C1B62F0A222200AAA111 /* ScanLoginStorage.m */; };
 		B5FF65E021C8CDAA00BAD31C /* libresolv.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = B5FF65DF21C8CDAA00BAD31C /* libresolv.tbd */; };
 		B5FFEEDB21E5AFF10062A223 /* messageconfig.json in Resources */ = {isa = PBXBuildFile; fileRef = B5FFEEDA21E5AFF10062A223 /* messageconfig.json */; };
+		C493B03CA91622B883B82810 /* RTCSettingsStorage.m in Sources */ = {isa = PBXBuildFile; fileRef = 302C8D758C5AAD40A400C316 /* RTCSettingsStorage.m */; };
+		C4A2D1112C96B10100C4A2D1 /* LHCardComposerView.m in Sources */ = {isa = PBXBuildFile; fileRef = C4A2D1132C96B10100C4A2D1 /* LHCardComposerView.m */; };
+		D5A1C001A11E4A8B00000001 /* MAXCardView.m in Sources */ = {isa = PBXBuildFile; fileRef = D5A1C003A11E4A8B00000003 /* MAXCardView.m */; };
 		E63A920F5872B138ECCC41CE /* libPods-MaxIMTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = C4B774F8DC1329F16E1319E2 /* libPods-MaxIMTests.a */; };
+		E874EFE244AADE8FBB1E8621 /* RTCSettingsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 046C3F4EA8A1B209FACE3D42 /* RTCSettingsViewController.m */; };
+		F1A202601019000000000001 /* GroupPinnedMessageApi.m in Sources */ = {isa = PBXBuildFile; fileRef = F1A202601019000000000003 /* GroupPinnedMessageApi.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -384,15 +399,17 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				AF48D9B42AB1BF1200C14967 /* MMMarkdown.framework in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		046C3F4EA8A1B209FACE3D42 /* RTCSettingsViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RTCSettingsViewController.m; sourceTree = "<group>"; };
+		067FF64627400A8F43634A87 /* Pods-MaxIM-MaxIMUITests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MaxIM-MaxIMUITests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-MaxIM-MaxIMUITests/Pods-MaxIM-MaxIMUITests.debug.xcconfig"; sourceTree = "<group>"; };
 		0817B35A699F1BD1DD697481 /* libPods-MaxIM.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MaxIM.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		1F3A27BD130E6EF806486957 /* libPods-MaxIMUITests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MaxIMUITests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		302C8D758C5AAD40A400C316 /* RTCSettingsStorage.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RTCSettingsStorage.m; sourceTree = "<group>"; };
+		4618B0172660BC7AAAA0B89D /* libPods-MaxIM-MaxIMUITests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MaxIM-MaxIMUITests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		4815430F21E290790082E38D /* UIButton+Extention.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = "UIButton+Extention.m"; path = "Class/Catergory/UIButton+Extention.m"; sourceTree = SOURCE_ROOT; };
 		4815431021E290790082E38D /* UIButton+Extention.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = "UIButton+Extention.h"; path = "Class/Catergory/UIButton+Extention.h"; sourceTree = SOURCE_ROOT; };
 		4815431521E7AD520082E38D /* TransterViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TransterViewController.h; sourceTree = "<group>"; };
@@ -420,11 +437,14 @@
 		4849CD6D21A52C36006CB41D /* AppDelegate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = AppDelegate.m; sourceTree = "<group>"; };
 		4849CD8A21A52CBC006CB41D /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		4849CD8B21A52CBC006CB41D /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4849CDCE21A52C36006CB41D /* MAXVoIPPushManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MAXVoIPPushManager.h; sourceTree = "<group>"; };
+		4849CDCF21A52C36006CB41D /* MAXVoIPPushManager.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MAXVoIPPushManager.m; sourceTree = "<group>"; };
 		4877EB0521A58D37000F2FF5 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		4877EB0721A58D37000F2FF5 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Main.storyboard; sourceTree = "<group>"; };
 		488665E021A577BF003110D4 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
 		488665E321A577D9003110D4 /* libc++.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = "libc++.tbd"; path = "usr/lib/libc++.tbd"; sourceTree = SDKROOT; };
 		488665E521A577F5003110D4 /* CoreFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreFoundation.framework; path = System/Library/Frameworks/CoreFoundation.framework; sourceTree = SDKROOT; };
+		488665E721A577F5003110D4 /* PushKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PushKit.framework; path = System/Library/Frameworks/PushKit.framework; sourceTree = SDKROOT; };
 		48BE996621CFE2870042A535 /* ICFileScanController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ICFileScanController.h; sourceTree = "<group>"; };
 		48BE996721CFE2870042A535 /* ICDocumentViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ICDocumentViewController.h; sourceTree = "<group>"; };
 		48BE996821CFE2870042A535 /* ICDocumentCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ICDocumentCell.h; sourceTree = "<group>"; };
@@ -444,6 +464,11 @@
 		48FBBC6321A5863300DB875A /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
 		4C72A080A991AA6F34E3B973 /* Pods-MaxIMTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MaxIMTests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-MaxIMTests/Pods-MaxIMTests.debug.xcconfig"; sourceTree = "<group>"; };
 		684CB1224A07B8DA99E852E9 /* Pods-MaxIMUITests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MaxIMUITests.release.xcconfig"; path = "Pods/Target Support Files/Pods-MaxIMUITests/Pods-MaxIMUITests.release.xcconfig"; sourceTree = "<group>"; };
+		6EB8E4A00C04495493C3CFDE /* JoinGroupViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JoinGroupViewController.m; sourceTree = "<group>"; };
+		7E29C75E7E52D1130BFF5222 /* RTCSettingsStorage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RTCSettingsStorage.h; sourceTree = "<group>"; };
+		A6C805022F12345600ABCDEF /* MAXAvatarManager.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MAXAvatarManager.h; sourceTree = "<group>"; };
+		A6C805032F12345600ABCDEF /* MAXAvatarManager.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MAXAvatarManager.m; sourceTree = "<group>"; };
+		A90C6C68CACF48F48F3C2833 /* JoinGroupViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JoinGroupViewController.h; sourceTree = "<group>"; };
 		AF226BF128588778005C5C7F /* Base */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = Base; path = Base.lproj/about.png; sourceTree = "<group>"; };
 		AF226BF328588784005C5C7F /* en */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = en; path = en.lproj/about.png; sourceTree = "<group>"; };
 		AF226BF428588789005C5C7F /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "zh-Hans"; path = "zh-Hans.lproj/about.png"; sourceTree = "<group>"; };
@@ -475,13 +500,22 @@
 		AF3E6C5627D3BB3700D016C7 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = en; path = en.lproj/searchDetailProfiledetail.json; sourceTree = "<group>"; };
 		AF3E6C5827D3BB6200D016C7 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "zh-Hans"; path = "zh-Hans.lproj/SystemRosterProfile.json"; sourceTree = "<group>"; };
 		AF3E6C5A27D3BB6300D016C7 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = en; path = en.lproj/SystemRosterProfile.json; sourceTree = "<group>"; };
-		AF48D9AF2AB1B80400C14967 /* MMMarkdown.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = MMMarkdown.framework; sourceTree = "<group>"; };
 		AF4B380828C1B6EE0043ADA4 /* MAXUtils.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MAXUtils.m; sourceTree = "<group>"; };
 		AF4B381128C1B6EE0043ADA4 /* MAXUtils.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MAXUtils.h; sourceTree = "<group>"; };
 		AF4C018A28461ACB00B8913D /* LanyingLangManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LanyingLangManager.h; sourceTree = "<group>"; };
 		AF4C019328461ACC00B8913D /* LanyingLangManager.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LanyingLangManager.m; sourceTree = "<group>"; };
 		AF4CFE3C2BF2605500326104 /* AllowLoginWithQRCodeApi.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AllowLoginWithQRCodeApi.h; sourceTree = "<group>"; };
 		AF4CFE3D2BF2605500326104 /* AllowLoginWithQRCodeApi.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = AllowLoginWithQRCodeApi.m; sourceTree = "<group>"; };
+		AF4E4B772F6B24FB00FD2EB3 /* MAXQuickReplyEditorViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MAXQuickReplyEditorViewController.h; sourceTree = "<group>"; };
+		AF4E4B782F6B24FB00FD2EB3 /* MAXQuickReplyEditorViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MAXQuickReplyEditorViewController.m; sourceTree = "<group>"; };
+		AF4E4B792F6B24FB00FD2EB3 /* MAXQuickReplyModels.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MAXQuickReplyModels.h; sourceTree = "<group>"; };
+		AF4E4B7A2F6B24FB00FD2EB3 /* MAXQuickReplyModels.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MAXQuickReplyModels.m; sourceTree = "<group>"; };
+		AF4E4B7B2F6B24FB00FD2EB3 /* MAXQuickReplyViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MAXQuickReplyViewController.h; sourceTree = "<group>"; };
+		AF4E4B7C2F6B24FB00FD2EB3 /* MAXQuickReplyViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MAXQuickReplyViewController.m; sourceTree = "<group>"; };
+		AF4E4B842F6B254700FD2EB3 /* QuickReplyApi.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QuickReplyApi.h; sourceTree = "<group>"; };
+		AF4E4B852F6B254700FD2EB3 /* QuickReplyApi.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QuickReplyApi.m; sourceTree = "<group>"; };
+		AF4E4B872F6B257600FD2EB3 /* QuickReplyStorage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QuickReplyStorage.h; sourceTree = "<group>"; };
+		AF4E4B882F6B257600FD2EB3 /* QuickReplyStorage.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QuickReplyStorage.m; sourceTree = "<group>"; };
 		AF4EA2372AACCDF3004486AC /* AppIDListStorage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = AppIDListStorage.m; sourceTree = "<group>"; };
 		AF4EA2382AACCDF4004486AC /* AppIDListStorage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AppIDListStorage.h; sourceTree = "<group>"; };
 		AF51DDEA29CEDAA8006656CD /* bell.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = bell.mp3; sourceTree = "<group>"; };
@@ -499,6 +533,8 @@
 		AF72C1402ED0B4AC00F2A8AE /* GetDomainAccessibility.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GetDomainAccessibility.m; sourceTree = "<group>"; };
 		AF88CF092848AC7300013713 /* NSBundle+LanyingLanguage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "NSBundle+LanyingLanguage.h"; sourceTree = "<group>"; };
 		AF88CF0A2848AC7300013713 /* NSBundle+LanyingLanguage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "NSBundle+LanyingLanguage.m"; sourceTree = "<group>"; };
+		AF8C4B842F325E6F005A5594 /* LHChatWebBrowserController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LHChatWebBrowserController.h; sourceTree = "<group>"; };
+		AF8C4B852F325E6F005A5594 /* LHChatWebBrowserController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LHChatWebBrowserController.m; sourceTree = "<group>"; };
 		AF8E57F72AA7428A00CD2C3F /* AppIDViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppIDViewController.h; sourceTree = "<group>"; };
 		AF8E57F82AA7428A00CD2C3F /* AppIDViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppIDViewController.m; sourceTree = "<group>"; };
 		AF8F120E27D2045D000C4104 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -509,6 +545,10 @@
 		AF9376682B1475CA00686883 /* SafariServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SafariServices.framework; path = System/Library/Frameworks/SafariServices.framework; sourceTree = SDKROOT; };
 		AF9D7C252E79505D004EA71E /* BMXError+Description.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "BMXError+Description.h"; sourceTree = "<group>"; };
 		AF9D7C262E7950CC004EA71E /* BMXError+Description.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "BMXError+Description.m"; sourceTree = "<group>"; };
+		AFA151402F2E000C00BFE598 /* AppMarketReport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppMarketReport.h; sourceTree = "<group>"; };
+		AFA151412F2E000C00BFE598 /* AppMarketReport.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppMarketReport.m; sourceTree = "<group>"; };
+		AFA151432F2E000C00BFE599 /* AppMarketReviewDecisionApi.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppMarketReviewDecisionApi.h; sourceTree = "<group>"; };
+		AFA151442F2E000C00BFE599 /* AppMarketReviewDecisionApi.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppMarketReviewDecisionApi.m; sourceTree = "<group>"; };
 		AFAA124B2B9A18B100FACC79 /* TextRenderStorage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TextRenderStorage.h; sourceTree = "<group>"; };
 		AFAA124C2B9A18B100FACC79 /* TextRenderStorage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TextRenderStorage.m; sourceTree = "<group>"; };
 		AFBCCC3F2DFFFB57009A7B4E /* UserVerificationApi.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UserVerificationApi.h; sourceTree = "<group>"; };
@@ -526,13 +566,14 @@
 		AFC92E0C2AE28B6100EA3EF0 /* TextLayoutCache.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TextLayoutCache.m; sourceTree = "<group>"; };
 		AFC962742DC2003B00934ADC /* FraudNoticedIdStorage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FraudNoticedIdStorage.h; sourceTree = "<group>"; };
 		AFC962752DC2003B00934ADC /* FraudNoticedIdStorage.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = FraudNoticedIdStorage.m; sourceTree = "<group>"; };
+		AFD3D6652F3F66A60089698D /* PushSettingsViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PushSettingsViewController.h; sourceTree = "<group>"; };
+		AFD3D6662F3F66A60089698D /* PushSettingsViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PushSettingsViewController.m; sourceTree = "<group>"; };
 		AFDB322A2BF3425600B2C8F4 /* SecretInfoAPI.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SecretInfoAPI.m; sourceTree = "<group>"; };
 		AFDB322B2BF3425600B2C8F4 /* SecretInfoAPI.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SecretInfoAPI.h; sourceTree = "<group>"; };
 		AFDB32342BF345BA00B2C8F4 /* LanyingLinkInfoAPI.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LanyingLinkInfoAPI.h; sourceTree = "<group>"; };
 		AFDB32352BF345BA00B2C8F4 /* LanyingLinkInfoAPI.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LanyingLinkInfoAPI.m; sourceTree = "<group>"; };
 		AFED17EF29A3E15B001A5F8B /* SupportsStorage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SupportsStorage.h; sourceTree = "<group>"; };
 		AFED17F829A3E15B001A5F8B /* SupportsStorage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SupportsStorage.m; sourceTree = "<group>"; };
-		AFF48A6C25CF1FE300634E80 /* MobileRTC.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = MobileRTC.framework; sourceTree = "<group>"; };
 		B500050521D508DA00CD1CF8 /* RecentConversaionTableViewCell.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RecentConversaionTableViewCell.h; sourceTree = "<group>"; };
 		B500050621D508DA00CD1CF8 /* RecentConversaionTableViewCell.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RecentConversaionTableViewCell.m; sourceTree = "<group>"; };
 		B500050A21D5493500CD1CF8 /* LHChatFileBubbleView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LHChatFileBubbleView.h; sourceTree = "<group>"; };
@@ -804,7 +845,6 @@
 		B559005B22D0A66C003FDA76 /* LocationManger.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LocationManger.h; sourceTree = "<group>"; };
 		B559005F22D0A7A0003FDA76 /* GroupAlertView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GroupAlertView.h; sourceTree = "<group>"; };
 		B559006022D0A7A0003FDA76 /* GroupDetailListViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GroupDetailListViewController.m; sourceTree = "<group>"; };
-		B559006122D0A7A0003FDA76 /* GroupListViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GroupListViewController.h; sourceTree = "<group>"; };
 		B559006222D0A7A0003FDA76 /* GroupListSelectViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GroupListSelectViewController.h; sourceTree = "<group>"; };
 		B559006322D0A7A0003FDA76 /* GroupConfigSubViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GroupConfigSubViewController.m; sourceTree = "<group>"; };
 		B559006422D0A7A0003FDA76 /* GroupDetailListViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GroupDetailListViewController.h; sourceTree = "<group>"; };
@@ -857,7 +897,6 @@
 		B559009922D0A7A0003FDA76 /* GroupInviteViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GroupInviteViewController.m; sourceTree = "<group>"; };
 		B559009A22D0A7A0003FDA76 /* GroupExtViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GroupExtViewController.h; sourceTree = "<group>"; };
 		B559009B22D0A7A0003FDA76 /* GroupCreateViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GroupCreateViewController.m; sourceTree = "<group>"; };
-		B559009C22D0A7A0003FDA76 /* GroupListViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GroupListViewController.m; sourceTree = "<group>"; };
 		B559009D22D0A7A0003FDA76 /* GroupListSelectViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GroupListSelectViewController.m; sourceTree = "<group>"; };
 		B559009E22D0A7A0003FDA76 /* GroupConfigSubViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GroupConfigSubViewController.h; sourceTree = "<group>"; };
 		B55900BD22D0A7B9003FDA76 /* ChatRosterProfileViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ChatRosterProfileViewController.h; sourceTree = "<group>"; };
@@ -900,6 +939,7 @@
 		B55FFC762240E4EB00DF0BAB /* ImageIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ImageIO.framework; path = System/Library/Frameworks/ImageIO.framework; sourceTree = SDKROOT; };
 		B55FFC782240E78300DF0BAB /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		B55FFC7A2240E79500DF0BAB /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		B55FFC7C2240E79600DF0BAB /* Network.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Network.framework; path = System/Library/Frameworks/Network.framework; sourceTree = SDKROOT; };
 		B55FFC7C224227F100DF0BAB /* CodeImageViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CodeImageViewController.h; sourceTree = "<group>"; };
 		B55FFC7D224227F100DF0BAB /* CodeImageViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CodeImageViewController.m; sourceTree = "<group>"; };
 		B561638A2293E602005F18BC /* NSString+Extention.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "NSString+Extention.h"; sourceTree = "<group>"; };
@@ -978,8 +1018,6 @@
 		B5BD462021E6935D009FDB59 /* SearchContentViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SearchContentViewController.h; sourceTree = "<group>"; };
 		B5BD462121E6935D009FDB59 /* SearchContentViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SearchContentViewController.m; sourceTree = "<group>"; };
 		B5BD4D2822C22F6E00B971A7 /* CoreTelephony.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreTelephony.framework; path = System/Library/Frameworks/CoreTelephony.framework; sourceTree = SDKROOT; };
-		B5BD85D623162D36007E2BBC /* TransformContactViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TransformContactViewController.h; sourceTree = "<group>"; };
-		B5BD85D723162D36007E2BBC /* TransformContactViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TransformContactViewController.m; sourceTree = "<group>"; };
 		B5C2C0F324F51A1100BC65B9 /* AppDelegate+PushService.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "AppDelegate+PushService.h"; sourceTree = "<group>"; };
 		B5C2C0F424F51A1100BC65B9 /* AppDelegate+PushService.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "AppDelegate+PushService.m"; sourceTree = "<group>"; };
 		B5CA74172265B88800EBF04D /* LoginCodeImageViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LoginCodeImageViewController.h; sourceTree = "<group>"; };
@@ -1023,13 +1061,23 @@
 		B5F17B8321C2551A00B613A9 /* ContactListViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ContactListViewController.m; sourceTree = "<group>"; };
 		B5F21D3F230EACB600F6CA4B /* GroupAlreadyReadListViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GroupAlreadyReadListViewController.h; sourceTree = "<group>"; };
 		B5F21D40230EACB600F6CA4B /* GroupAlreadyReadListViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GroupAlreadyReadListViewController.m; sourceTree = "<group>"; };
+		B5F3C1B52F0A222200AAA111 /* ScanLoginStorage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ScanLoginStorage.h; sourceTree = "<group>"; };
+		B5F3C1B62F0A222200AAA111 /* ScanLoginStorage.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ScanLoginStorage.m; sourceTree = "<group>"; };
 		B5FF65DF21C8CDAA00BAD31C /* libresolv.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libresolv.tbd; path = usr/lib/libresolv.tbd; sourceTree = SDKROOT; };
 		B5FFEEDA21E5AFF10062A223 /* messageconfig.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = messageconfig.json; sourceTree = "<group>"; };
+		C4A2D1122C96B10100C4A2D1 /* LHCardComposerView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = LHCardComposerView.h; sourceTree = "<group>"; };
+		C4A2D1132C96B10100C4A2D1 /* LHCardComposerView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = LHCardComposerView.m; sourceTree = "<group>"; };
 		C4B774F8DC1329F16E1319E2 /* libPods-MaxIMTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-MaxIMTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		D5A1C003A11E4A8B00000003 /* MAXCardView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MAXCardView.m; sourceTree = "<group>"; };
+		D5A1C004A11E4A8B00000004 /* MAXCardView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MAXCardView.h; sourceTree = "<group>"; };
+		DD934B6C8EF21160AE785FE1 /* RTCSettingsViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RTCSettingsViewController.h; sourceTree = "<group>"; };
 		E8466AA06684DB43CD915DB4 /* Pods-MaxIMTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MaxIMTests.release.xcconfig"; path = "Pods/Target Support Files/Pods-MaxIMTests/Pods-MaxIMTests.release.xcconfig"; sourceTree = "<group>"; };
 		EEE1F2D13104E671B9511447 /* Pods-MaxIM.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MaxIM.debug.xcconfig"; path = "Pods/Target Support Files/Pods-MaxIM/Pods-MaxIM.debug.xcconfig"; sourceTree = "<group>"; };
+		F1A202601019000000000002 /* GroupPinnedMessageApi.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GroupPinnedMessageApi.h; sourceTree = "<group>"; };
+		F1A202601019000000000003 /* GroupPinnedMessageApi.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GroupPinnedMessageApi.m; sourceTree = "<group>"; };
 		F675D0C952BA64DD486C58FD /* Pods-MaxIMUITests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MaxIMUITests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-MaxIMUITests/Pods-MaxIMUITests.debug.xcconfig"; sourceTree = "<group>"; };
 		F933609A8FDAAF7CE0836C0C /* Pods-MaxIM.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MaxIM.release.xcconfig"; path = "Pods/Target Support Files/Pods-MaxIM/Pods-MaxIM.release.xcconfig"; sourceTree = "<group>"; };
+		FF25B2087AF23386BF209D7B /* Pods-MaxIM-MaxIMUITests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-MaxIM-MaxIMUITests.release.xcconfig"; path = "Pods/Target Support Files/Pods-MaxIM-MaxIMUITests/Pods-MaxIM-MaxIMUITests.release.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1038,13 +1086,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				AF9376692B1475CA00686883 /* SafariServices.framework in Frameworks */,
+				488665E821A577F5003110D4 /* PushKit.framework in Frameworks */,
 				4832593321CE74870061D47F /* libopencore-amrnb.a in Frameworks */,
 				B5BD4D2922C22F6E00B971A7 /* CoreTelephony.framework in Frameworks */,
 				B570FDCF2497562400445598 /* libWeChatSDK.a in Frameworks */,
-				B5AFB2F32274374700C23559 /* libsqlite3.tbd in Frameworks */,
 				B593DFC722D59B99008AF2E2 /* libopencore-amrwb.a in Frameworks */,
 				B55FFC7B2240E79500DF0BAB /* UIKit.framework in Frameworks */,
 				B55FFC792240E78300DF0BAB /* QuartzCore.framework in Frameworks */,
+				B55FFC7D2240E79600DF0BAB /* Network.framework in Frameworks */,
 				B55FFC772240E4EB00DF0BAB /* ImageIO.framework in Frameworks */,
 				B55FFC752240E4DF00DF0BAB /* Foundation.framework in Frameworks */,
 				B55FFC732240E4CE00DF0BAB /* CoreVideo.framework in Frameworks */,
@@ -1053,7 +1102,6 @@
 				B55FFC6D2240E3F500DF0BAB /* AVFoundation.framework in Frameworks */,
 				B5142F2321CF74510013DBBD /* UserNotificationsUI.framework in Frameworks */,
 				B5142F2121CF744B0013DBBD /* UserNotifications.framework in Frameworks */,
-				AF48D9B32AB1BF1200C14967 /* MMMarkdown.framework in Frameworks */,
 				B5FF65E021C8CDAA00BAD31C /* libresolv.tbd in Frameworks */,
 				B535A5E921C008E6002FBECD /* libz.tbd in Frameworks */,
 				B535A5E821C00893002FBECD /* libc++.tbd in Frameworks */,
@@ -1075,7 +1123,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				48DB81052C52655AF17E1D76 /* libPods-MaxIMUITests.a in Frameworks */,
+				6D97AF23F36111CEB16E180A /* libPods-MaxIM-MaxIMUITests.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1108,6 +1156,8 @@
 				E8466AA06684DB43CD915DB4 /* Pods-MaxIMTests.release.xcconfig */,
 				F675D0C952BA64DD486C58FD /* Pods-MaxIMUITests.debug.xcconfig */,
 				684CB1224A07B8DA99E852E9 /* Pods-MaxIMUITests.release.xcconfig */,
+				067FF64627400A8F43634A87 /* Pods-MaxIM-MaxIMUITests.debug.xcconfig */,
+				FF25B2087AF23386BF209D7B /* Pods-MaxIM-MaxIMUITests.release.xcconfig */,
 			);
 			name = Pods;
 			sourceTree = "<group>";
@@ -1177,6 +1227,8 @@
 				4849CD6D21A52C36006CB41D /* AppDelegate.m */,
 				B5C2C0F324F51A1100BC65B9 /* AppDelegate+PushService.h */,
 				B5C2C0F424F51A1100BC65B9 /* AppDelegate+PushService.m */,
+				4849CDCE21A52C36006CB41D /* MAXVoIPPushManager.h */,
+				4849CDCF21A52C36006CB41D /* MAXVoIPPushManager.m */,
 				4849CD6821A52C36006CB41D /* MAXTabBarController.h */,
 				4849CD2B21A52C36006CB41D /* MAXTabBarController.m */,
 				B56B025B23830DCA005E22B8 /* MAXLauchVideoViewController.h */,
@@ -1208,6 +1260,8 @@
 				B55900C122D0A7E2003FDA76 /* HQCustomToast.m */,
 				AF4B381128C1B6EE0043ADA4 /* MAXUtils.h */,
 				AF4B380828C1B6EE0043ADA4 /* MAXUtils.m */,
+				A6C805022F12345600ABCDEF /* MAXAvatarManager.h */,
+				A6C805032F12345600ABCDEF /* MAXAvatarManager.m */,
 				B55900C322D0A7E2003FDA76 /* HQToast.h */,
 				B55900C422D0A7E3003FDA76 /* HQToast.m */,
 				B55900C022D0A7E2003FDA76 /* CommonColor.h */,
@@ -1318,6 +1372,19 @@
 			path = MaxIMUITests;
 			sourceTree = "<group>";
 		};
+		AF4E4B7D2F6B24FB00FD2EB3 /* QuickReply */ = {
+			isa = PBXGroup;
+			children = (
+				AF4E4B772F6B24FB00FD2EB3 /* MAXQuickReplyEditorViewController.h */,
+				AF4E4B782F6B24FB00FD2EB3 /* MAXQuickReplyEditorViewController.m */,
+				AF4E4B792F6B24FB00FD2EB3 /* MAXQuickReplyModels.h */,
+				AF4E4B7A2F6B24FB00FD2EB3 /* MAXQuickReplyModels.m */,
+				AF4E4B7B2F6B24FB00FD2EB3 /* MAXQuickReplyViewController.h */,
+				AF4E4B7C2F6B24FB00FD2EB3 /* MAXQuickReplyViewController.m */,
+			);
+			path = QuickReply;
+			sourceTree = "<group>";
+		};
 		AF5780B929C22F8F002CC192 /* MaxIMNotification */ = {
 			isa = PBXGroup;
 			children = (
@@ -1394,6 +1461,10 @@
 				B564293522B0E9320022076C /* consule */,
 				B50BEB04225B3DF600B0753D /* GroupQRcodeInfoApi.h */,
 				B50BEB05225B3DF600B0753D /* GroupQRcodeInfoApi.m */,
+				F1A202601019000000000002 /* GroupPinnedMessageApi.h */,
+				F1A202601019000000000003 /* GroupPinnedMessageApi.m */,
+				AF4E4B842F6B254700FD2EB3 /* QuickReplyApi.h */,
+				AF4E4B852F6B254700FD2EB3 /* QuickReplyApi.m */,
 				B50BEAFB225B3B9200B0753D /* TemporaryPasswordApi.h */,
 				B50BEAFC225B3B9200B0753D /* TemporaryPasswordApi.m */,
 				B50BEAFE225B3CE200B0753D /* GetTokenApi.h */,
@@ -1430,6 +1501,10 @@
 				B56B0250238293A8005E22B8 /* UserMobileBindApi.m */,
 				B56B02522382A9B6005E22B8 /* AppUserInfoPwdApi.h */,
 				B56B02532382A9B6005E22B8 /* AppUserInfoPwdApi.m */,
+				AFA151402F2E000C00BFE598 /* AppMarketReport.h */,
+				AFA151412F2E000C00BFE598 /* AppMarketReport.m */,
+				AFA151432F2E000C00BFE599 /* AppMarketReviewDecisionApi.h */,
+				AFA151442F2E000C00BFE599 /* AppMarketReviewDecisionApi.m */,
 				B56B02552382F2D0005E22B8 /* UserMobileBindWithSignApi.h */,
 				B56B02562382F2D0005E22B8 /* UserMobileBindWithSignApi.m */,
 				B5A788292387DDDC00A3730D /* AppWechatUnbindApi.h */,
@@ -1530,6 +1605,8 @@
 				B557D49E24529A8E0035D60E /* HostConfigStorage.m */,
 				B5160A532216A53A00483883 /* BaseArchiverModel.h */,
 				B5160A562216A53A00483883 /* BaseArchiverModel.m */,
+				AF4E4B872F6B257600FD2EB3 /* QuickReplyStorage.h */,
+				AF4E4B882F6B257600FD2EB3 /* QuickReplyStorage.m */,
 				B5160A542216A53A00483883 /* BaseStorage.h */,
 				B5160A572216A53A00483883 /* BaseStorage.m */,
 			);
@@ -1565,6 +1642,12 @@
 				B593DF6A22D46DA1008AF2E2 /* View */,
 				B535A5E221BFE677002FBECD /* BaseTableViewController.h */,
 				B535A5DF21BFE677002FBECD /* BaseTableViewController.m */,
+				AFD3D6652F3F66A60089698D /* PushSettingsViewController.h */,
+				AFD3D6662F3F66A60089698D /* PushSettingsViewController.m */,
+				DD934B6C8EF21160AE785FE1 /* RTCSettingsViewController.h */,
+				046C3F4EA8A1B209FACE3D42 /* RTCSettingsViewController.m */,
+				7E29C75E7E52D1130BFF5222 /* RTCSettingsStorage.h */,
+				302C8D758C5AAD40A400C316 /* RTCSettingsStorage.m */,
 				B535A5E021BFE677002FBECD /* SettingViewController.h */,
 				B535A5E421BFE677002FBECD /* SettingViewController.m */,
 				B503ED4221C7A8CE00B5E007 /* MAXBlackListViewController.h */,
@@ -1609,6 +1692,8 @@
 			isa = PBXGroup;
 			children = (
 				B539139424ADB3C100EB0A4C /* PrivateView */,
+				B5F3C1B52F0A222200AAA111 /* ScanLoginStorage.h */,
+				B5F3C1B62F0A222200AAA111 /* ScanLoginStorage.m */,
 				B539D58521BFA41C0011D30E /* View */,
 				B539D58A21BFA41C0011D30E /* ViewController */,
 			);
@@ -1699,6 +1784,8 @@
 		B539D66021BFDD370011D30E /* Chat */ = {
 			isa = PBXGroup;
 			children = (
+				D5A1C005A11E4A8B00000005 /* Card */,
+				AF4E4B7D2F6B24FB00FD2EB3 /* QuickReply */,
 				B539D66121BFDD370011D30E /* Controller */,
 				B539D66421BFDD370011D30E /* Model */,
 				B539D66921BFDD370011D30E /* View */,
@@ -1716,6 +1803,8 @@
 				B5229E4922E6F87C00AF9337 /* Protocol */,
 				B539D66221BFDD370011D30E /* LHChatVC.h */,
 				B539D66321BFDD370011D30E /* LHChatVC.m */,
+				AF8C4B842F325E6F005A5594 /* LHChatWebBrowserController.h */,
+				AF8C4B852F325E6F005A5594 /* LHChatWebBrowserController.m */,
 				AF3CC7D228E599BF0026EF89 /* CallViewController.h */,
 				AF3CC7D128E599BE0026EF89 /* CallViewController.m */,
 				4815431521E7AD520082E38D /* TransterViewController.h */,
@@ -1750,6 +1839,8 @@
 				AF241CF82E65AE2600D8F260 /* LHChatBarEmoticonView.m */,
 				B539D66C21BFDD370011D30E /* LHChatBarView.h */,
 				B539D67E21BFDD370011D30E /* LHChatBarView.m */,
+				C4A2D1122C96B10100C4A2D1 /* LHCardComposerView.h */,
+				C4A2D1132C96B10100C4A2D1 /* LHCardComposerView.m */,
 				B539D67021BFDD370011D30E /* LHChatTimeCell.h */,
 				B539D66A21BFDD370011D30E /* LHChatTimeCell.m */,
 				B539D67F21BFDD370011D30E /* LHChatViewBaseCell.h */,
@@ -1975,8 +2066,8 @@
 				B559009D22D0A7A0003FDA76 /* GroupListSelectViewController.m */,
 				B5144F09233DC0CF00CF163E /* GroupListTableViewAdapter.h */,
 				B5144F0A233DC0CF00CF163E /* GroupListTableViewAdapter.m */,
-				B559006122D0A7A0003FDA76 /* GroupListViewController.h */,
-				B559009C22D0A7A0003FDA76 /* GroupListViewController.m */,
+				A90C6C68CACF48F48F3C2833 /* JoinGroupViewController.h */,
+				6EB8E4A00C04495493C3CFDE /* JoinGroupViewController.m */,
 			);
 			path = Group;
 			sourceTree = "<group>";
@@ -2211,10 +2302,10 @@
 			isa = PBXGroup;
 			children = (
 				AF9376682B1475CA00686883 /* SafariServices.framework */,
-				AF48D9AF2AB1B80400C14967 /* MMMarkdown.framework */,
+				488665E721A577F5003110D4 /* PushKit.framework */,
 				B5BD4D2822C22F6E00B971A7 /* CoreTelephony.framework */,
-				AFF48A6C25CF1FE300634E80 /* MobileRTC.framework */,
 				B55FFC7A2240E79500DF0BAB /* UIKit.framework */,
+				B55FFC7C2240E79600DF0BAB /* Network.framework */,
 				B55FFC782240E78300DF0BAB /* QuartzCore.framework */,
 				B55FFC762240E4EB00DF0BAB /* ImageIO.framework */,
 				B55FFC742240E4DF00DF0BAB /* Foundation.framework */,
@@ -2232,7 +2323,7 @@
 				488665E021A577BF003110D4 /* libsqlite3.tbd */,
 				0817B35A699F1BD1DD697481 /* libPods-MaxIM.a */,
 				C4B774F8DC1329F16E1319E2 /* libPods-MaxIMTests.a */,
-				1F3A27BD130E6EF806486957 /* libPods-MaxIMUITests.a */,
+				4618B0172660BC7AAAA0B89D /* libPods-MaxIM-MaxIMUITests.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -2349,8 +2440,6 @@
 		B5F17B7F21C2551A00B613A9 /* ViewController */ = {
 			isa = PBXGroup;
 			children = (
-				B5BD85D623162D36007E2BBC /* TransformContactViewController.h */,
-				B5BD85D723162D36007E2BBC /* TransformContactViewController.m */,
 				B593DFC822D5C03A008AF2E2 /* RosterListViewController.h */,
 				B593DFC922D5C03A008AF2E2 /* RosterListViewController.m */,
 				B55900BD22D0A7B9003FDA76 /* ChatRosterProfileViewController.h */,
@@ -2369,6 +2458,15 @@
 				B5CDA8AC2244C27000BF04BE /* SearchRosterProfileViewController.m */,
 			);
 			path = ViewController;
+			sourceTree = "<group>";
+		};
+		D5A1C005A11E4A8B00000005 /* Card */ = {
+			isa = PBXGroup;
+			children = (
+				D5A1C004A11E4A8B00000004 /* MAXCardView.h */,
+				D5A1C003A11E4A8B00000003 /* MAXCardView.m */,
+			);
+			path = Card;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -2424,6 +2522,8 @@
 				48FB3E8C2193F4FD007740F4 /* Sources */,
 				48FB3E8D2193F4FD007740F4 /* Frameworks */,
 				48FB3E8E2193F4FD007740F4 /* Resources */,
+				FA467CF0E216C6AD527CFF72 /* [CP] Embed Pods Frameworks */,
+				BD5931EC881ADC5124BFE617 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -2491,7 +2591,13 @@
 							com.apple.BackgroundModes = {
 								enabled = 1;
 							};
+							com.apple.CommunicationNotifications = {
+								enabled = 1;
+							};
 							com.apple.Push = {
+								enabled = 1;
+							};
+							com.apple.TimeSensitiveNotifications = {
 								enabled = 1;
 							};
 							com.apple.iCloud = {
@@ -2664,7 +2770,7 @@
 			);
 			name = "[CP] Check Pods Manifest.lock";
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-MaxIMUITests-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-MaxIM-MaxIMUITests-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2692,6 +2798,27 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-MaxIM/Pods-MaxIM-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
+		BD5931EC881ADC5124BFE617 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-MaxIM-MaxIMUITests/Pods-MaxIM-MaxIMUITests-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			inputPaths = (
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-MaxIM-MaxIMUITests/Pods-MaxIM-MaxIMUITests-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-MaxIM-MaxIMUITests/Pods-MaxIM-MaxIMUITests-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
 		D6F7801DFC6C90B43B873797 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -2713,6 +2840,27 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-MaxIM/Pods-MaxIM-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
+		FA467CF0E216C6AD527CFF72 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-MaxIM-MaxIMUITests/Pods-MaxIM-MaxIMUITests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			inputPaths = (
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-MaxIM-MaxIMUITests/Pods-MaxIM-MaxIMUITests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-MaxIM-MaxIMUITests/Pods-MaxIM-MaxIMUITests-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -2732,6 +2880,7 @@
 				B55900B122D0A7A1003FDA76 /* GroupFileViewController.m in Sources */,
 				B51FFBF6239816DA00E82887 /* UnbindWechatViewController.m in Sources */,
 				B50BEB06225B3DF600B0753D /* GroupQRcodeInfoApi.m in Sources */,
+				F1A202601019000000000001 /* GroupPinnedMessageApi.m in Sources */,
 				B559004222D0A64B003FDA76 /* YYTextInput.m in Sources */,
 				B539D6BC21BFDD370011D30E /* LHContentModel.m in Sources */,
 				B559003E22D0A64B003FDA76 /* YYTextView.m in Sources */,
@@ -2742,6 +2891,8 @@
 				B55900AF22D0A7A1003FDA76 /* GroupCommonCell.m in Sources */,
 				B5D09C3B23191F2100CFD13F /* AboutUsViewController.m in Sources */,
 				AF8E57F92AA7428A00CD2C3F /* AppIDViewController.m in Sources */,
+				B5F3C1B72F0A222200AAA111 /* ScanLoginStorage.m in Sources */,
+				AF4E4B862F6B254700FD2EB3 /* QuickReplyApi.m in Sources */,
 				B55900A222D0A7A1003FDA76 /* GroupApplyViewController.m in Sources */,
 				B539D6C621BFDD370011D30E /* LHChatLocationBubbleView.m in Sources */,
 				B5D9F46821D74E5700B31AC3 /* HQLoadingAnimation.m in Sources */,
@@ -2754,11 +2905,15 @@
 				B50BEAD82255E6B200B0753D /* NetworkService.m in Sources */,
 				B559004A22D0A64B003FDA76 /* YYTextParser.m in Sources */,
 				B520BE02242E2B3700B51B5E /* AppIDManager.m in Sources */,
+				AF4E4B7E2F6B24FB00FD2EB3 /* MAXQuickReplyEditorViewController.m in Sources */,
+				AF4E4B7F2F6B24FB00FD2EB3 /* MAXQuickReplyModels.m in Sources */,
+				AF4E4B802F6B24FB00FD2EB3 /* MAXQuickReplyViewController.m in Sources */,
 				B56B02572382F2D0005E22B8 /* UserMobileBindWithSignApi.m in Sources */,
 				B55FFC7E224227F100DF0BAB /* CodeImageViewController.m in Sources */,
 				B539D6D721BFDD370011D30E /* KeyboardButton.m in Sources */,
 				B521C08F22E85649003D7DB9 /* ChatTableViewAdapter.m in Sources */,
 				B535A5E621BFE677002FBECD /* SettingTableView.m in Sources */,
+				C493B03CA91622B883B82810 /* RTCSettingsStorage.m in Sources */,
 				B50AE5EF244C9548006CC493 /* ChangePasswordViewController.m in Sources */,
 				B539D6BF21BFDD370011D30E /* LHChatBarMoreView.m in Sources */,
 				B5E8F6A123029E46003C8CD3 /* ConsoleAppID.m in Sources */,
@@ -2776,13 +2931,14 @@
 				B53D1ED323A8C514004E01BA /* AccountManagementManager.m in Sources */,
 				B58A17EA244D5EFC006A7BEA /* PwdChangeVerifyByMobileApi.m in Sources */,
 				B539D6BD21BFDD370011D30E /* LHMessageModel.m in Sources */,
-				B55900BB22D0A7A1003FDA76 /* GroupListViewController.m in Sources */,
 				B559005122D0A64B003FDA76 /* UIPasteboard+YYText.m in Sources */,
 				B5D9F46921D74E5700B31AC3 /* HQLoadingAnimationView.m in Sources */,
 				B5A7882E2389352400A3730D /* UserMobileChangeApi.m in Sources */,
 				B5F17B8721C2551A00B613A9 /* BMXSearchView.m in Sources */,
 				B559003A22D0A64B003FDA76 /* YYFrameImage.m in Sources */,
 				B5144F192351AFC500CF163E /* MenuView.m in Sources */,
+				AFD3D6672F3F66A60089698D /* PushSettingsViewController.m in Sources */,
+				E874EFE244AADE8FBB1E8621 /* RTCSettingsViewController.m in Sources */,
 				B56B025D23830DCA005E22B8 /* MAXLauchVideoViewController.m in Sources */,
 				AF4CFE3E2BF2605500326104 /* AllowLoginWithQRCodeApi.m in Sources */,
 				B539D6AD21BFDD370011D30E /* LHTools.m in Sources */,
@@ -2819,7 +2975,6 @@
 				4815431721E7AD520082E38D /* TransterViewController.m in Sources */,
 				B5F17B8821C2551A00B613A9 /* RosterSearchViewController.m in Sources */,
 				B5F17B8621C2551A00B613A9 /* ContactTableView.m in Sources */,
-				B5BD85D823162D37007E2BBC /* TransformContactViewController.m in Sources */,
 				B5AFB2EF2271BCFC00C23559 /* QRCodeLoginApi.m in Sources */,
 				B5433A7221C523C80062E141 /* ApplyNotificationContainer.m in Sources */,
 				B53D1ED623A8CDAE004E01BA /* AccountListStorage.m in Sources */,
@@ -2856,7 +3011,9 @@
 				B5BD462221E6935D009FDB59 /* SearchContentViewController.m in Sources */,
 				B557D49F24529A8E0035D60E /* HostConfigStorage.m in Sources */,
 				B539D6C821BFDD370011D30E /* LHChatBarView.m in Sources */,
+				C4A2D1112C96B10100C4A2D1 /* LHCardComposerView.m in Sources */,
 				B539D6C321BFDD370011D30E /* LHChatTextBubbleView.m in Sources */,
+				D5A1C001A11E4A8B00000001 /* MAXCardView.m in Sources */,
 				B539D6CD21BFDD370011D30E /* MainViewController.m in Sources */,
 				B539D6C721BFDD370011D30E /* LHChatVideoBubbleView.m in Sources */,
 				B51FFBED2398121000E82887 /* BindNewViewController.m in Sources */,
@@ -2865,6 +3022,7 @@
 				B5E935132390C74300B6AD94 /* TokenIdApi.m in Sources */,
 				B55DF4B623A7615B00AF1BF9 /* WechatIsBindApi.m in Sources */,
 				B5144F0B233DC0CF00CF163E /* GroupListTableViewAdapter.m in Sources */,
+				09120B832967484D8775B47A /* JoinGroupViewController.m in Sources */,
 				B53D1ED923AA12C2004E01BA /* AccountInfoTableViewCell.m in Sources */,
 				AFAA124D2B9A18B100FACC79 /* TextRenderStorage.m in Sources */,
 				B539D6AC21BFDD370011D30E /* XSBrowserTransition.m in Sources */,
@@ -2883,6 +3041,7 @@
 				B58A17ED244D5FF9006A7BEA /* PwdChangeApi.m in Sources */,
 				B564294C22BA1A890022076C /* PravitcyViewController.m in Sources */,
 				4849CD8821A52C36006CB41D /* AppDelegate.m in Sources */,
+				4849CDD021A52C36006CB41D /* MAXVoIPPushManager.m in Sources */,
 				B5B4F7E121D8762500997882 /* TitleSwitchTableViewCell.m in Sources */,
 				B559003822D0A64B003FDA76 /* YYImage.m in Sources */,
 				AF30A8B12EE5AC9600780892 /* UserVerificationView.m in Sources */,
@@ -2891,8 +3050,10 @@
 				AF30A8AE2EE3241300780892 /* UserVerificationByIdNumber.m in Sources */,
 				B559004F22D0A64B003FDA76 /* NSParagraphStyle+YYText.m in Sources */,
 				B539D6D421BFDD370011D30E /* KeyboardVC.m in Sources */,
+				AF4E4B892F6B257600FD2EB3 /* QuickReplyStorage.m in Sources */,
 				B5AFB3032276F98B00C23559 /* WechatLoginApi.m in Sources */,
 				B570FDD224979D8500445598 /* apple-app-site-association in Sources */,
+				AF8C4B862F325E6F005A5594 /* LHChatWebBrowserController.m in Sources */,
 				B50BEADD2255F6A200B0753D /* NSString+URLEncoding.m in Sources */,
 				48BE996C21CFE2870042A535 /* ICDocumentCell.m in Sources */,
 				B561638C2293E602005F18BC /* NSString+Extention.m in Sources */,
@@ -2947,6 +3108,7 @@
 				B50BEAF32256067E00B0753D /* BaseApi.m in Sources */,
 				B539D6C521BFDD370011D30E /* LHChatBaseBubbleView.m in Sources */,
 				AF4B381228C1B6EE0043ADA4 /* MAXUtils.m in Sources */,
+				A6C805042F12345600ABCDEF /* MAXAvatarManager.m in Sources */,
 				B51FFBF0239813FB00E82887 /* VerifyPhoneViewController.m in Sources */,
 				B50AE52922CDE9EA00D82476 /* VideoPlayerOperation.m in Sources */,
 				B5433A6F21C4F96C0062E141 /* RosterDetailViewController.m in Sources */,
@@ -2969,6 +3131,8 @@
 				48BE997121CFF0F30042A535 /* MAXGlobalTool.m in Sources */,
 				AF30A8B72EE5BDD800780892 /* UserVerificationByIdNumberViewController.m in Sources */,
 				B559009F22D0A7A1003FDA76 /* GroupDetailListViewController.m in Sources */,
+				AFA151422F2E000C00BFE598 /* AppMarketReport.m in Sources */,
+				AFA151452F2E000C00BFE599 /* AppMarketReviewDecisionApi.m in Sources */,
 				B5144F1623509A9500CF163E /* SupportStaffApi.m in Sources */,
 				B559003622D0A64B003FDA76 /* YYSpriteSheetImage.m in Sources */,
 				B539139A24ADB3EB00EB0A4C /* PrivacyView.m in Sources */,
@@ -3286,7 +3450,7 @@
 				CODE_SIGN_ENTITLEMENTS = MaxIMDebug.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = 963BX74UXU;
 				ENABLE_BITCODE = NO;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -3322,7 +3486,7 @@
 					"\"$(SRCROOT)/../../floo/deps/openssl/include\"",
 				);
 				INFOPLIST_FILE = "$(SRCROOT)/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -3337,7 +3501,7 @@
 					"$(PROJECT_DIR)/Class/Vendor/OpenSDK1.8.7.1_NoPay",
 				);
 				MACH_O_TYPE = mh_execute;
-				MARKETING_VERSION = 4.21;
+				MARKETING_VERSION = 4.25;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -3346,7 +3510,6 @@
 					"-l\"SDWebImage\"",
 					"-l\"Toast\"",
 					"-l\"c++\"",
-					"-l\"sqlite3.0\"",
 					"-l\"z\"",
 					"-framework",
 					"\"AVFoundation\"",
@@ -3366,12 +3529,15 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = F933609A8FDAAF7CE0836C0C /* Pods-MaxIM.release.xcconfig */;
 			buildSettings = {
+				ARCHS = arm64;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = "";
 				CODE_SIGN_ENTITLEMENTS = MaxIM.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				COPY_PHASE_STRIP = YES;
+				CURRENT_PROJECT_VERSION = 8;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 963BX74UXU;
 				ENABLE_BITCODE = NO;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -3407,13 +3573,16 @@
 					"\"$(SRCROOT)/../../floo/deps/openssl/include\"",
 				);
 				INFOPLIST_FILE = "$(SRCROOT)/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
+					"$(PROJECT_DIR)/ReleaseLibs/arm64",
+					"$(PROJECT_DIR)/Class/Vendor/VoiceConvert/lib/ReleaseLibs/arm64",
+					"$(PROJECT_DIR)/Class/Vendor/OpenSDK1.8.7.1_NoPay/ReleaseLibs/arm64",
 					"$(PROJECT_DIR)/Class/BMXUIKit/Lib/VoiceConvert/lib",
 					"$(PROJECT_DIR)/crypto",
 					"$(PROJECT_DIR)/Class/vendor/WeChatSDK1.8.4_NoPay",
@@ -3422,7 +3591,7 @@
 					"$(PROJECT_DIR)/Class/Vendor/OpenSDK1.8.7.1_NoPay",
 				);
 				MACH_O_TYPE = mh_execute;
-				MARKETING_VERSION = 4.21;
+				MARKETING_VERSION = 4.25;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -3431,19 +3600,19 @@
 					"-l\"SDWebImage\"",
 					"-l\"Toast\"",
 					"-l\"c++\"",
-					"-l\"sqlite3.0\"",
 					"-l\"z\"",
 					"-framework",
 					"\"AVFoundation\"",
 					"-framework",
 					"\"CoreGraphics\"",
-					"-all_load",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.maximtop.MaxIM;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				STRIP_INSTALLED_PRODUCT = YES;
+				STRIP_STYLE = all;
 				TARGETED_DEVICE_FAMILY = 1;
-				VALID_ARCHS = "arm64 arm64e armv7 armv7s i386 x86_64";
+				VALID_ARCHS = arm64;
 			};
 			name = Release;
 		};
@@ -3489,7 +3658,7 @@
 		};
 		48FB3EA02193F4FD007740F4 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = F675D0C952BA64DD486C58FD /* Pods-MaxIMUITests.debug.xcconfig */;
+			baseConfigurationReference = 067FF64627400A8F43634A87 /* Pods-MaxIM-MaxIMUITests.debug.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 963BX74UXU;
@@ -3508,7 +3677,7 @@
 		};
 		48FB3EA12193F4FD007740F4 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 684CB1224A07B8DA99E852E9 /* Pods-MaxIMUITests.release.xcconfig */;
+			baseConfigurationReference = FF25B2087AF23386BF209D7B /* Pods-MaxIM-MaxIMUITests.release.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 963BX74UXU;
@@ -3530,7 +3699,7 @@
 			buildSettings = {
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 963BX74UXU;
@@ -3542,7 +3711,7 @@
 				INFOPLIST_FILE = MaxIMNotification/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MaxIMNotification;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2023 hyt. All rights reserved.";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -3564,7 +3733,7 @@
 			buildSettings = {
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 963BX74UXU;
@@ -3572,7 +3741,7 @@
 				INFOPLIST_FILE = MaxIMNotification/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MaxIMNotification;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2023 hyt. All rights reserved.";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -3606,7 +3775,7 @@
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = MaxIMShare/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 9.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -3641,7 +3810,7 @@
 					"$(PROJECT_DIR)/MaxIMShare",
 				);
 				INFOPLIST_FILE = MaxIMShare/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 9.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

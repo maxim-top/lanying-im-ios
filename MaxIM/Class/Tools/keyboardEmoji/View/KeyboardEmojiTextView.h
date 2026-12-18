@@ -12,6 +12,7 @@
 
 @interface KeyboardEmojiTextView : UITextView
 
+@property (nonatomic, weak) UIResponder *overrideNextResponder;
 @property (nonatomic, strong) void(^insertEmojiTextBlock)(UITextView *textView);
 
 /**

@@ -12,6 +12,8 @@
 #import "CaptchaApi.h"
 #import "DropdownListView.h"
 #import "WXApi.h"
+#import "AccountListStorage.h"
+#import "AppIDManager.h"
 
 #define kUsernameTextFieldTag 1000
 #define kPasswordTextFieldTag 1001
@@ -19,7 +21,7 @@
 #define kSmsTextFieldTag 1003
 
 
-@interface LoginView () <TimeProtocol>
+@interface LoginView () <TimeProtocol, UITableViewDelegate, UITableViewDataSource>
 
 @property (nonatomic, strong) UIButton *appIDLabel; // show appid
 @property (nonatomic, strong) UIButton *companyNameLabel;
@@ -35,6 +37,13 @@
 @property (nonatomic, strong) UIView *passwordTextFieldLine;
 @property (nonatomic, strong) UIButton *safeButton;
 @property (nonatomic, strong) UIButton *captchButton;
+@property (nonatomic, strong) UIButton *accountListButton;
+@property (nonatomic, strong) NSArray<IMAcount *> *accountListData;
+@property (nonatomic, strong) UIView *accountListMaskView;
+@property (nonatomic, strong) UIView *accountListContainerView;
+@property (nonatomic, strong) UITableView *accountListTableView;
+@property (nonatomic, copy) NSString *selectedStoredAccountUsername;
+@property (nonatomic, assign) BOOL isApplyingStoredAccountSelection;
 
 //@property (nonatomic, strong) UITextField *smsTextField;
 //@property (nonatomic, strong) UIView *smsTextFieldLine;
@@ -52,6 +61,7 @@
 @property (nonatomic, strong) UIButton *leftControlBttton;
 @property (nonatomic, strong) UIButton *rightControlBttton;
 @property (nonatomic, strong) UIView *verticalSepLine;
+@property (nonatomic, strong) UIView *logTripleTapTriggerView;
 
 @property (nonatomic, strong) UIButton *otherLoginButton;
 
@@ -62,6 +72,8 @@
 @property (nonatomic, strong) CodeTimerManager *codeTimerManager;
 
 @property (nonatomic, strong) UIButton *logButton;
+@property (nonatomic, assign) NSInteger hiddenLogTriggerTapCount;
+@property (nonatomic, assign) CFTimeInterval hiddenLogTriggerLastTapTimestamp;
 
 //@property (nonatomic, strong) DropdownListView *tableview;
 
@@ -118,9 +130,9 @@
     self.passwordTextFieldLine.bmx_left = 48;
     
     self.errorLabel.bmx_left = self.usernameTextFieldLine.bmx_left;
-    self.errorLabel.bmx_top = self.usernameTextFieldLine.bmx_top + 2;
+    self.errorLabel.bmx_top = self.passwordTextFieldLine.bmx_bottom + 8;
     
-    self.confirmButton.bmx_top = self.passwordTextField.bmx_bottom + 86;
+    self.confirmButton.bmx_top = self.errorLabel.bmx_bottom + 60;
     self.confirmButton.bmx_left = self.usernameTextField.bmx_left;
     self.confirmButton.bmx_width = self.usernameTextField.bmx_width;
     self.confirmButton.bmx_height = 55;
@@ -149,16 +161,176 @@
 
 - (void)textFieldDidChange:(UITextField *)textField {
     if (textField.tag == kUsernameTextFieldTag) {
+        if (!self.isApplyingStoredAccountSelection &&
+            self.selectedStoredAccountUsername.length > 0 &&
+            ![textField.text isEqualToString:self.selectedStoredAccountUsername]) {
+            self.passwordTextField.text = @"";
+            self.password = @"";
+            self.selectedStoredAccountUsername = nil;
+        }
         self.username = textField.text;
-        [self showErrorText:@""];
+        [self showErrorText:@"" highlightUsername:NO highlightPassword:NO];
     }else if (textField.tag == kPasswordTextFieldTag){
         self.password = textField.text;
+        if ([self isPasswordLoginMode]) {
+            BOOL shouldShowSafeButton = textField.isFirstResponder && textField.text.length > 0;
+            self.safeButton.hidden = !shouldShowSafeButton;
+            if (!shouldShowSafeButton) {
+                self.passwordTextField.secureTextEntry = YES;
+                [self.safeButton setSelected:NO];
+            }
+        }
+        [self showErrorText:@"" highlightUsername:NO highlightPassword:NO];
     }
     
     if (textField.tag == kUsernameTextFieldTag && [textField.text length] > 0) {
         self.captchButton.enabled = YES;
     }
     [self updateConfirmButton];
+}
+
+- (void)accountListButtonClick {
+    NSString *appId = [AppIDManager sharedManager].appid.appId;
+    NSArray *accounts = [AccountListStorage loadObject];
+    NSMutableArray<IMAcount *> *filtered = [NSMutableArray array];
+    for (IMAcount *account in accounts) {
+        if (appId.length > 0 && ![account.appid isEqualToString:appId]) {
+            continue;
+        }
+        if (account.userName.length == 0 && account.usedId.length == 0) {
+            continue;
+        }
+        [filtered addObject:account];
+    }
+    NSDictionary<NSString *, NSString *> *env = [[NSProcessInfo processInfo] environment];
+    NSString *uiTestUserName = env[@"UITEST_ACCOUNT_USERNAME"];
+    NSString *uiTestUserId = env[@"UITEST_ACCOUNT_USER_ID"];
+    NSString *uiTestPassword = env[@"UITEST_ACCOUNT_PASSWORD"];
+    if ((uiTestUserName.length > 0 || uiTestUserId.length > 0) && uiTestPassword.length > 0) {
+        IMAcount *testAccount = [[IMAcount alloc] init];
+        testAccount.userName = uiTestUserName ?: @"";
+        testAccount.usedId = uiTestUserId ?: @"";
+        testAccount.password = uiTestPassword ?: @"";
+        testAccount.appid = appId ?: @"";
+        [filtered addObject:testAccount];
+    }
+    if (filtered.count == 0) {
+        [HQCustomToast showDialog:NSLocalizedString(@"No_recent_accounts", @"暂无历史账号")];
+        return;
+    }
+    self.accountListData = [[filtered reverseObjectEnumerator] allObjects];
+    [self showAccountListOverlay];
+}
+
+- (void)showAccountListOverlay {
+    [self hideAccountListOverlay];
+    UIView *mask = [[UIView alloc] initWithFrame:self.bounds];
+    mask.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.2];
+    mask.alpha = 0.0;
+    UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(hideAccountListOverlay)];
+    [mask addGestureRecognizer:tap];
+    [self addSubview:mask];
+    self.accountListMaskView = mask;
+
+    CGFloat rowHeight = 56.0f;
+    CGFloat maxTableHeight = MIN(self.accountListData.count, 6) * rowHeight;
+    CGFloat bottomSafeArea = MAX(0, MAXScreenH - CGRectGetMaxY(self.safeAreaLayoutGuide.layoutFrame));
+    CGFloat containerHeight = maxTableHeight + 54.0f + bottomSafeArea;
+    UIView *container = [[UIView alloc] initWithFrame:CGRectMake(0, MAXScreenH, MAXScreenW, containerHeight)];
+    container.backgroundColor = [UIColor whiteColor];
+    [self addSubview:container];
+    self.accountListContainerView = container;
+
+    UITableView *tableView = [[UITableView alloc] initWithFrame:CGRectMake(0, 0, MAXScreenW, maxTableHeight) style:UITableViewStylePlain];
+    tableView.delegate = self;
+    tableView.dataSource = self;
+    tableView.rowHeight = rowHeight;
+    tableView.separatorStyle = UITableViewCellSeparatorStyleSingleLine;
+    tableView.tableFooterView = [[UIView alloc] initWithFrame:CGRectZero];
+    tableView.accessibilityIdentifier = @"login_account_list_table";
+    [container addSubview:tableView];
+    self.accountListTableView = tableView;
+
+    UIButton *cancelButton = [UIButton buttonWithType:UIButtonTypeCustom];
+    cancelButton.frame = CGRectMake(0, CGRectGetMaxY(tableView.frame), MAXScreenW, 54.0f);
+    [cancelButton setTitle:NSLocalizedString(@"Cancel", @"取消") forState:UIControlStateNormal];
+    [cancelButton setTitleColor:BMXCOLOR_HEX(0x333333) forState:UIControlStateNormal];
+    cancelButton.titleLabel.font = [UIFont systemFontOfSize:16];
+    [cancelButton addTarget:self action:@selector(hideAccountListOverlay) forControlEvents:UIControlEventTouchUpInside];
+    [container addSubview:cancelButton];
+
+    [UIView animateWithDuration:0.2 animations:^{
+        self.accountListMaskView.alpha = 1.0;
+        self.accountListContainerView.frame = CGRectMake(0, MAXScreenH - containerHeight, MAXScreenW, containerHeight);
+    }];
+}
+
+- (void)hideAccountListOverlay {
+    if (!self.accountListContainerView && !self.accountListMaskView) {
+        return;
+    }
+    CGFloat height = self.accountListContainerView.bmx_height;
+    [UIView animateWithDuration:0.2 animations:^{
+        self.accountListMaskView.alpha = 0.0;
+        self.accountListContainerView.frame = CGRectMake(0, MAXScreenH, MAXScreenW, height);
+    } completion:^(BOOL finished) {
+        [self.accountListTableView removeFromSuperview];
+        [self.accountListContainerView removeFromSuperview];
+        [self.accountListMaskView removeFromSuperview];
+        self.accountListTableView = nil;
+        self.accountListContainerView = nil;
+        self.accountListMaskView = nil;
+    }];
+}
+
+- (UIViewController *)findViewController {
+    UIResponder *responder = self;
+    while (responder) {
+        responder = responder.nextResponder;
+        if ([responder isKindOfClass:[UIViewController class]]) {
+            return (UIViewController *)responder;
+        }
+    }
+    return nil;
+}
+
+#pragma mark - Account List Table
+
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
+    return self.accountListData.count;
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"loginAccountCell"];
+    if (!cell) {
+        cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"loginAccountCell"];
+        cell.selectionStyle = UITableViewCellSelectionStyleNone;
+        cell.textLabel.font = [UIFont systemFontOfSize:15];
+        cell.textLabel.textColor = BMXCOLOR_HEX(0x333333);
+        cell.detailTextLabel.font = [UIFont systemFontOfSize:12];
+        cell.detailTextLabel.textColor = BMXCOLOR_HEX(0x999999);
+    }
+    IMAcount *account = self.accountListData[indexPath.row];
+    NSString *username = account.userName.length > 0 ? account.userName : account.usedId;
+    cell.textLabel.text = username;
+    cell.detailTextLabel.text = [NSString stringWithFormat:@"ID: %@", account.usedId ?: @""];
+    cell.accessibilityIdentifier = [NSString stringWithFormat:@"login_account_cell_%ld", (long)indexPath.row];
+    cell.textLabel.accessibilityIdentifier = [NSString stringWithFormat:@"login_account_cell_username_%ld", (long)indexPath.row];
+    cell.detailTextLabel.accessibilityIdentifier = [NSString stringWithFormat:@"login_account_cell_userid_%ld", (long)indexPath.row];
+    return cell;
+}
+
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
+    IMAcount *account = self.accountListData[indexPath.row];
+    NSString *username = account.userName.length > 0 ? account.userName : account.usedId;
+    self.isApplyingStoredAccountSelection = YES;
+    self.selectedStoredAccountUsername = username;
+    [self inputUserName:username];
+    [self inputPassword:account.password ?: @""];
+    [self textFieldDidChange:self.usernameTextField];
+    [self textFieldDidChange:self.passwordTextField];
+    self.isApplyingStoredAccountSelection = NO;
+    [self hideAccountListOverlay];
 }
 
 - (void)smsButtonClicked:(UIButton *)button {
@@ -175,8 +347,7 @@
         if (result.isOK) {
             [self smsButtonhighlight:YES];
         } else {
-            
-            [HQCustomToast showDialog:result.errmsg];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
         
     } failureBlock:^(NSError * _Nullable error) {
@@ -259,6 +430,35 @@
     self.scanConsuleButton.bmx_centerX = self.centerX - ([WXApi isWXAppInstalled] ? 0 : 50);
 }
 
+- (void)addAccountListButton {
+    if (self.accountListButton) {
+        return;
+    }
+    CGFloat width = 20;
+    CGFloat height = 20;
+    UIView *container = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, height)];
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeCustom];
+    UIImage *image = [[UIImage imageNamed:@"app_id_list"] imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+    if (image) {
+        [button setImage:image forState:UIControlStateNormal];
+        button.imageEdgeInsets = UIEdgeInsetsZero;
+        button.imageView.contentMode = UIViewContentModeScaleToFill;
+        button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentFill;
+        button.contentVerticalAlignment = UIControlContentVerticalAlignmentFill;
+    }
+    button.frame = container.bounds;
+    button.contentMode = UIViewContentModeScaleAspectFit;
+    button.tintColor = [UIColor colorWithWhite:0.85 alpha:1.0];
+    [button addTarget:self action:@selector(accountListButtonClick) forControlEvents:UIControlEventTouchUpInside];
+    button.accessibilityIdentifier = @"login_account_dropdown_button";
+
+    [container addSubview:button];
+    self.accountListButton = button;
+    self.usernameTextField.rightView = container;
+    self.usernameTextField.rightViewMode = UITextFieldViewModeAlways;
+    self.safeButton.hidden = YES;
+}
+
 - (void)addLogButton {
     self.logButton.bmx_width = 100;
     self.logButton.bmx_height = 30;
@@ -339,8 +539,45 @@
         
         rightButton.bmx_top = self.confirmButton.bmx_bottom + 18;
         rightButton.bmx_left = line.bmx_right + padding;
+
+        [self p_updateLogTripleTapTriggerWithLeftTitle:leftButtonName
+                                            rightTitle:rightButtonName
+                                            triggerTop:rightButton.bmx_bottom + 8
+                                         triggerHeight:30
+                                           triggerLeft:left
+                                          triggerWidth:width];
         
     }
+}
+
+- (void)p_updateLogTripleTapTriggerWithLeftTitle:(NSString *)leftTitle
+                                       rightTitle:(NSString *)rightTitle
+                                       triggerTop:(CGFloat)top
+                                    triggerHeight:(CGFloat)height
+                                      triggerLeft:(CGFloat)left
+                                     triggerWidth:(CGFloat)width {
+    [self.logTripleTapTriggerView removeFromSuperview];
+    self.logTripleTapTriggerView = nil;
+
+    NSString *captchaTitle = NSLocalizedString(@"Login_with_captcha", @"验证码登录");
+    NSString *registerTitle = NSLocalizedString(@"Register", @"注册");
+    BOOL isPasswordLoginJumpRow = [leftTitle isEqualToString:captchaTitle] && [rightTitle isEqualToString:registerTitle];
+    if (!isPasswordLoginJumpRow) {
+        return;
+    }
+
+    UIButton *trigger = [UIButton buttonWithType:UIButtonTypeCustom];
+    trigger.frame = CGRectMake(left, top, width, height);
+    trigger.backgroundColor = [UIColor clearColor];
+    trigger.userInteractionEnabled = YES;
+    trigger.isAccessibilityElement = YES;
+    trigger.accessibilityIdentifier = @"login_log_triple_tap_trigger";
+    [trigger addTarget:self action:@selector(hiddenLogTriggerTapAction) forControlEvents:UIControlEventTouchUpInside];
+    [self addSubview:trigger];
+
+    self.logTripleTapTriggerView = trigger;
+    self.hiddenLogTriggerTapCount = 0;
+    self.hiddenLogTriggerLastTapTimestamp = 0;
 }
 
 - (void)addWechatButton {
@@ -399,9 +636,27 @@
 }
 
 - (void)showErrorText:(NSString *)errorText {
-    
+
+    [self showErrorText:errorText highlightUsername:YES];
+}
+
+- (void)showErrorText:(NSString *)errorText highlightUsername:(BOOL)highlight {
+
+    [self showErrorText:errorText highlightUsername:highlight highlightPassword:NO];
+}
+
+- (void)showErrorText:(NSString *)errorText highlightUsername:(BOOL)highlightUsername highlightPassword:(BOOL)highlightPassword {
     self.errorLabel.text = errorText;
-    _usernameTextField.layer.borderWidth = errorText.length > 0 ? 1.0 : 0;
+    if (errorText.length > 0 && highlightUsername) {
+        _usernameTextField.layer.borderWidth = 1.0;
+    } else {
+        _usernameTextField.layer.borderWidth = 0;
+    }
+    if (errorText.length > 0 && highlightPassword) {
+        _passwordTextField.layer.borderWidth = 1.0;
+    } else {
+        _passwordTextField.layer.borderWidth = 0;
+    }
 }
 
 - (void)inputUserName:(NSString *)name {
@@ -414,6 +669,11 @@
     
     self.passwordTextField.text = password;
     self.password = password;
+    if ([self isPasswordLoginMode]) {
+        self.safeButton.hidden = YES;
+        self.passwordTextField.secureTextEntry = YES;
+        [self.safeButton setSelected:NO];
+    }
 }
 
 
@@ -434,6 +694,10 @@
     
     self.passwordTextField.secureTextEntry = !self.passwordTextField.secureTextEntry;
     [self.safeButton setSelected:!self.safeButton.isSelected];
+}
+
+- (BOOL)isPasswordLoginMode {
+    return self.accountListButton != nil;
 }
 
 - (void)leftJumpButtonClick {
@@ -520,6 +784,20 @@
     
     if (self.delegate && [self.delegate respondsToSelector:@selector(logButtonClick)]) {
         [self.delegate logButtonClick];
+    }
+}
+
+- (void)hiddenLogTriggerTapAction {
+    CFTimeInterval now = CFAbsoluteTimeGetCurrent();
+    if (now - self.hiddenLogTriggerLastTapTimestamp <= 1.0) {
+        self.hiddenLogTriggerTapCount += 1;
+    } else {
+        self.hiddenLogTriggerTapCount = 1;
+    }
+    self.hiddenLogTriggerLastTapTimestamp = now;
+    if (self.hiddenLogTriggerTapCount >= 3) {
+        self.hiddenLogTriggerTapCount = 0;
+        [self logButtonClicked];
     }
 }
 
@@ -773,6 +1051,7 @@
         _usernameTextField.keyboardType =  UIKeyboardTypeASCIICapable; // 仅显示ASCII字符键盘
         _usernameTextField.autocorrectionType = UITextAutocorrectionTypeNo; // 关闭自动纠正
         _usernameTextField.autocapitalizationType = UITextAutocapitalizationTypeNone; // 关闭自动首字母大写
+        _usernameTextField.accessibilityIdentifier = @"login_username_input";
         UIButton *button = [UIButton buttonWithType:UIButtonTypeCustom];
         [button setTitle:@"" forState:UIControlStateNormal];
         [button setBackgroundColor:[UIColor redColor]];
@@ -791,6 +1070,9 @@
         _passwordTextField.leftViewMode = UITextFieldViewModeAlways;
         _passwordTextField.layer.masksToBounds = YES;
         _passwordTextField.layer.cornerRadius = 12;
+        _passwordTextField.borderStyle = UITextBorderStyleNone;
+        _passwordTextField.layer.borderColor = [UIColor redColor].CGColor;
+        _passwordTextField.layer.borderWidth = 0;
         UIView *leftView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 8, _usernameTextField.frame.size.height)];
         _passwordTextField.leftView = leftView;
         _passwordTextField.leftViewMode = UITextFieldViewModeAlways;
@@ -798,6 +1080,7 @@
         _passwordTextField.clearButtonMode = UITextFieldViewModeWhileEditing;
         _passwordTextField.rightView = self.safeButton;
         _passwordTextField.rightViewMode = UITextFieldViewModeAlways;
+        _passwordTextField.accessibilityIdentifier = @"login_password_input";
         [self addSubview:_passwordTextField];
     }
     return _passwordTextField;
@@ -874,6 +1157,7 @@
         _confirmButton.layer.masksToBounds = YES;
         _confirmButton.layer.cornerRadius = 12;
         _confirmButton.enabled = NO;
+        _confirmButton.accessibilityIdentifier = @"login_confirm_button";
         [self addSubview:_confirmButton];
     }
     return _confirmButton;

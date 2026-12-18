@@ -53,15 +53,15 @@
 }
 -(void) cellContentWIthRoster:(BMXRosterItem*) roster
 {
+    self.avatar.image = [UIImage imageNamed:@"contact_placeholder"];
     UIImage* image = [UIImage imageWithContentsOfFile:roster.avatarThumbnailPath];
     if(!image){
         [[[BMXClient sharedClient] rosterService] downloadAvatarWithItem:roster thumbnail:YES callback:^(int progress) {
         }  completion:^(BMXError *error) {
-            if (!error) {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    _avatar.image = [UIImage imageWithContentsOfFile:roster.avatarThumbnailPath];
-                });
-            }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                UIImage *downloadedImage = [UIImage imageWithContentsOfFile:roster.avatarThumbnailPath];
+                self.avatar.image = downloadedImage ?: [UIImage imageNamed:@"contact_placeholder"];
+            });
         }];
     }else {
         self.avatar.image = image;
@@ -73,7 +73,13 @@
 -(void) setLast
 {
     self.textLabel.text = @"";
-    self.avatar.image = [UIImage imageNamed:@"gray"];
+    self.avatar.image = [UIImage imageNamed:@"default_add_icon"];
+}
+
+-(void) setRemove
+{
+    self.textLabel.text = @"";
+    self.avatar.image = [UIImage imageNamed:@"default_remove_icon"];
 }
 @end
 
@@ -83,12 +89,17 @@
 {
     UICollectionView* _collectionView;
     NSInteger _avaliableCount;
+    BOOL _hasAddAndRemoveItems;
 }
 @property (nonatomic, strong) NSArray* memberList;
 @property (nonatomic, assign) BOOL limit;
 @end
 
 @implementation GroupCollectionView
+
+static const CGFloat kMemberCellWidth = 64.0f;
+static const CGFloat kMemberCellHeight = 80.0f;
+static const CGFloat kMemberAvatarSize = 40.0f;
 
 - (instancetype)initWithFrame:(CGRect)frame
 {
@@ -102,16 +113,20 @@
 
 -(void) prepareDataSource
 {
+    _hasAddAndRemoveItems = NO;
     _avaliableCount = self.memberList == nil ? 0 : self.memberList.count;
     if(self.limit) {
-        NSInteger perLineCount = (MAXScreenW + 15) /  (60+15);
+        NSInteger perLineCount = MAXScreenW / kMemberCellWidth;
         NSInteger max = perLineCount * 2; //  2行最大数量
         if(self.memberList == nil) {
-            _avaliableCount = 1;
-        }else if(self.memberList.count >= max-1) {
+            _avaliableCount = 2;
+            _hasAddAndRemoveItems = YES;
+        }else if(self.memberList.count >= max-2) {
             _avaliableCount = max;
+            _hasAddAndRemoveItems = YES;
         }else {
-            _avaliableCount = self.memberList.count+1;
+            _avaliableCount = self.memberList.count+2;
+            _hasAddAndRemoveItems = YES;
         }
         
         CGRect frame = self.frame;
@@ -156,8 +171,10 @@
 {
     NSInteger index = indexPath.row;
     GroupMemberCollectionCell *cell = (GroupMemberCollectionCell*)[collectionView dequeueReusableCellWithReuseIdentifier:@"GroupMemberCollectionCell" forIndexPath:indexPath];
-    if (index == _avaliableCount-1 && self.limit) {
+    if (self.limit && _hasAddAndRemoveItems && index == _avaliableCount-2) {
         [cell setLast];
+    } else if (self.limit && _hasAddAndRemoveItems && index == _avaliableCount-1) {
+        [cell setRemove];
     }else {
         BMXRosterItem* roster = [self.memberList objectAtIndex:indexPath.item];
         [cell cellContentWIthRoster:roster];
@@ -170,7 +187,7 @@
 
 - (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout*)collectionViewLayout sizeForItemAtIndexPath:(NSIndexPath *)indexPath
 {
-    return CGSizeMake(70, 80);  // image : 40, text: 20 + 5.
+    return CGSizeMake(kMemberCellWidth, kMemberCellHeight);
 }
 
 - (UIEdgeInsets)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout*)collectionViewLayout insetForSectionAtIndex:(NSInteger)section
@@ -204,9 +221,13 @@
 - (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath
 {
     NSInteger index = indexPath.item;
-    if(index == _avaliableCount -1 && self.limit) { //最后一个
+    if(self.limit && _hasAddAndRemoveItems && index == _avaliableCount -2) {
         if([self.gmCollectionDelegate respondsToSelector:@selector(groupMemberCellTouchedAdd)]) {
             [self.gmCollectionDelegate groupMemberCellTouchedAdd];
+        }
+    } else if(self.limit && _hasAddAndRemoveItems && index == _avaliableCount -1) { //最后一个
+        if([self.gmCollectionDelegate respondsToSelector:@selector(groupMemberCellTouchedRemove)]) {
+            [self.gmCollectionDelegate groupMemberCellTouchedRemove];
         }
     } else {
         if([self.gmCollectionDelegate respondsToSelector:@selector(groupMemberCellTouchedRoster:)]) {
@@ -238,15 +259,12 @@
 {
     // 宽高 : 70 * 50，高边距 80+15， 高计算: 80*n + 15;
 
-    NSInteger lineCount =   (MAXScreenW + 15) /  (60+15);
-    NSInteger lines = count/lineCount;
-    if(count% lineCount > 0 && count >lineCount) {
-        lines = lines + 1;
-    } else if(count% lineCount == 0) {
-        lines = lines + 1;
-    } else {
-        lines = 1;
+    NSInteger displayCount = count;
+    if (limit) {
+        displayCount = displayCount + 2;
     }
+    NSInteger lineCount = MAXScreenW / kMemberCellWidth;
+    NSInteger lines = MAX(1, (displayCount + lineCount - 1) / lineCount);
     
     if(lines > 2 && limit) {
         lines = 2;

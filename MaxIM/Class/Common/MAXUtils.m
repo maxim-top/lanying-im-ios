@@ -13,17 +13,57 @@
 //  ----------------------------------------------------------------------
 
 #import "MAXUtils.h"
+#import <TZImagePickerController.h>
 #import <CommonCrypto/CommonCrypto.h>
+#import <StoreKit/StoreKit.h>
 #import "LHChatVC.h"
 
 @interface MAXUtils ()
 @end
 
+static void MAXConfigurePhotoPickerPage(UIView *view) {
+    UIResponder *responder = view;
+    while (responder && ![responder isKindOfClass:[UIViewController class]]) {
+        responder = responder.nextResponder;
+    }
+    UIViewController *page = (UIViewController *)responder;
+    if (![page.navigationController isKindOfClass:[TZImagePickerController class]]) return;
+    TZImagePickerController *picker = (TZImagePickerController *)page.navigationController;
+    UIImage *backImage = [UIImage systemImageNamed:@"chevron.backward"];
+    for (UIViewController *controller in picker.viewControllers) {
+        UINavigationItem *item = controller.navigationItem;
+        if (item.rightBarButtonItem) item.rightBarButtonItem = nil;
+        if (!item.hidesBackButton) item.hidesBackButton = YES;
+        if (item.leftBarButtonItem.target != picker || item.leftBarButtonItem.action != @selector(cancelButtonClick)) {
+            item.leftBarButtonItem = [[UIBarButtonItem alloc] initWithImage:backImage style:UIBarButtonItemStylePlain target:picker action:@selector(cancelButtonClick)];
+            item.leftBarButtonItem.accessibilityLabel = NSLocalizedString(@"Cancel", @"取消");
+        }
+    }
+}
+
 @implementation MAXUtils
+
++ (void)configurePhotoPickerNavigation:(TZImagePickerController *)picker {
+    UIColor *actionColor = [UIColor lh_colorWithHex:0x0079F4];
+    picker.naviBgColor = UIColor.whiteColor;
+    picker.naviTitleColor = UIColor.darkTextColor;
+    picker.barItemTextColor = actionColor;
+    picker.navigationBar.tintColor = actionColor;
+    picker.photoPickerPageUIConfigBlock = ^(UICollectionView *collectionView, UIView *bottomToolBar, UIButton *previewButton, UIButton *originalPhotoButton, UILabel *originalPhotoLabel, UIButton *doneButton, UIImageView *numberImageView, UILabel *numberLabel, UIView *divideLine) {
+        MAXConfigurePhotoPickerPage(collectionView);
+    };
+    picker.albumPickerPageUIConfigBlock = ^(UITableView *tableView) {
+        MAXConfigurePhotoPickerPage(tableView);
+    };
+    // Single-selection/cropping skips the toolbar's UI configuration callback.
+    picker.photoPickerPageDidLayoutSubviewsBlock = picker.photoPickerPageUIConfigBlock;
+    picker.albumPickerPageDidLayoutSubviewsBlock = picker.albumPickerPageUIConfigBlock;
+}
 // 静态变量实现
 static NSSet *_requiredVerifications = nil;
 static NSMutableSet<NSString *> *_optionalVerifications = nil;
 static NSMutableSet<NSString *> *_finishedVerifications = nil;
+static NSString * const MAXDefaultCustomPageURL = @"https://www.lanyingim.com";
 
 + (void)getAllRosterIdsWithCompletion:(void (^)(ListOfLongLong *list)) resBlock {
     if (resBlock) {
@@ -204,8 +244,35 @@ NSString *HEXStringFromData(NSData *data) {
     return value;
 }
 
++ (NSString *)normalizedCustomPageConfigValue:(NSString *)configValue {
+    if (![configValue isKindOfClass:[NSString class]]) {
+        return nil;
+    }
+    NSString *trimmedValue = [configValue stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    return trimmedValue.length > 0 ? trimmedValue : nil;
+}
+
++ (BOOL)shouldShowCustomPageWithConfigValue:(NSString *)configValue {
+    NSString *trimmedValue = [self normalizedCustomPageConfigValue:configValue];
+    if (trimmedValue.length == 0) {
+        return YES;
+    }
+    return ![[trimmedValue lowercaseString] isEqualToString:@"none"];
+}
+
++ (NSString *)resolvedCustomPageURLFromConfigValue:(NSString *)configValue {
+    NSString *trimmedValue = [self normalizedCustomPageConfigValue:configValue];
+    if (trimmedValue.length == 0) {
+        return MAXDefaultCustomPageURL;
+    }
+    if ([[trimmedValue lowercaseString] isEqualToString:@"none"]) {
+        return nil;
+    }
+    return trimmedValue;
+}
+
 + (NSString *)getRosterDisplayName:(BMXRosterItem *)item {
-    NSString *name = @"";
+    NSString *name = [NSString stringWithFormat:@"%lld", item.rosterId];
     if (item != nil) {
         if (item.alias.length > 0) {
             name = item.alias;
@@ -288,6 +355,31 @@ NSString *HEXStringFromData(NSData *data) {
                          @"expired":@"❗"};
     NSString *verifyString = map[verificationStatus];
     return verifyString;
+}
+
++ (NSURL *)appStoreReviewURLWithAppStoreID:(NSString *)appStoreID {
+    if (appStoreID.length == 0) {
+        return nil;
+    }
+    NSString *urlString = [NSString stringWithFormat:@"itms-apps://itunes.apple.com/app/id%@?action=write-review", appStoreID];
+    return [NSURL URLWithString:urlString];
+}
+
++ (void)requestAppStoreReview {
+    NSString *appStoreId = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"AppStoreID"];
+    NSURL *url = [MAXUtils appStoreReviewURLWithAppStoreID:appStoreId];
+    if (url && [[UIApplication sharedApplication] canOpenURL:url]) {
+        [[UIApplication sharedApplication] openURL:url options:@{} completionHandler:nil];
+        return;
+    }
+    if (@available(iOS 14.0, *)) {
+        UIWindowScene *scene = (UIWindowScene *)[UIApplication sharedApplication].connectedScenes.anyObject;
+        if (scene) {
+            [SKStoreReviewController requestReviewInScene:scene];
+            return;
+        }
+    }
+    [SKStoreReviewController requestReview];
 }
 
 + (void)addContact:(UIViewController *)vc andRosterItem:(BMXRosterItem *)roster {

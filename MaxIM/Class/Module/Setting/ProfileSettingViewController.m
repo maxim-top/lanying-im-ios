@@ -51,22 +51,32 @@
 @property (nonatomic, strong) NSString *verifiedRealName;
 @property (nonatomic, strong) NSString *verifiedIdNumber;
 @property (nonatomic, strong) NSString *verificationDeatail;
+@property (nonatomic, assign) BOOL showMorePersonalSettingsOnly;
 
 @end
 
 @implementation ProfileSettingViewController
 
+- (instancetype)initForMorePersonalSettings {
+    if (self = [super init]) {
+        self.showMorePersonalSettingsOnly = YES;
+    }
+    return self;
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = [UIColor whiteColor];
     [self setUpNavItem];
-    self.dataArray = [self getSettingConfigDataArray];
+    self.dataArray = [self getCurrentDataArray];
     [self getprofile:NO];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self getprofile:YES];
     });
     [self checkWechatBind];
-    [self setupHeaderView];
+    if (!self.showMorePersonalSettingsOnly) {
+        [self setupHeaderView];
+    }
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(wechatBound) name:@"wechatBound" object:nil];
 }
 
@@ -97,21 +107,13 @@
     [[[BMXClient sharedClient] userService] getProfile:forceUpdate completion:^(BMXUserProfile *bmxUserProfile, BMXError *error) {
         if (!error){
             self.profile = bmxUserProfile;
-            if (self.profile.addFriendAuthMode != BMXUserProfile_AddFriendAuthMode_AnswerQuestion) {
-                self.dataArray = [self getSettingConfigDataArray];
-                NSMutableArray *dataArrayM  = [NSMutableArray arrayWithArray:self.dataArray];
-                [dataArrayM removeLastObject];
-                self.dataArray = [NSArray arrayWithArray:dataArrayM];
-            } else {
-                self.dataArray = [self getSettingConfigDataArray];
-            }
+            self.dataArray = [self getCurrentDataArray];
             
 
-                if ([[NSFileManager defaultManager] fileExistsAtPath:self.profile.avatarThumbnailPath]) {
-                    UIImage *avarat = [UIImage imageWithContentsOfFile:self.profile.avatarThumbnailPath];
-                    self.avatarImageView.image = avarat;
-//                    [cell.avatarimageView setImage:avarat];
-                }
+            if (!self.showMorePersonalSettingsOnly && [[NSFileManager defaultManager] fileExistsAtPath:self.profile.avatarThumbnailPath]) {
+                UIImage *avarat = [UIImage imageWithContentsOfFile:self.profile.avatarThumbnailPath];
+                self.avatarImageView.image = avarat;
+            }
 
             
             
@@ -394,6 +396,48 @@
     return dataArray;
 }
 
+- (NSArray *)getCurrentDataArray {
+    NSArray *allDataArray = [self getSettingConfigDataArray];
+    NSString *publicInfo = NSLocalizedString(@"Public_info", @"公开信息");
+    NSString *privateInfo = NSLocalizedString(@"Private_profile", @"私密信息");
+    NSString *friendVerification = NSLocalizedString(@"Friend_verification", @"好友验证");
+    NSString *friendVerificationQuestion = NSLocalizedString(@"Friend_verification_question", @"好友验证问题");
+    NSMutableArray *result = [NSMutableArray array];
+    if (self.showMorePersonalSettingsOnly) {
+        for (NSDictionary *dic in allDataArray) {
+            NSString *type = dic[@"type"];
+            BOOL isMoreItem = [type isEqualToString:publicInfo] ||
+            [type isEqualToString:privateInfo] ||
+            [type isEqualToString:friendVerification] ||
+            [type isEqualToString:friendVerificationQuestion];
+            if (!isMoreItem) {
+                continue;
+            }
+            if ([type isEqualToString:friendVerificationQuestion] &&
+                self.profile.addFriendAuthMode != BMXUserProfile_AddFriendAuthMode_AnswerQuestion) {
+                continue;
+            }
+            [result addObject:dic];
+        }
+    } else {
+        for (NSDictionary *dic in allDataArray) {
+            NSString *type = dic[@"type"];
+            if ([type isEqualToString:publicInfo] ||
+                [type isEqualToString:privateInfo] ||
+                [type isEqualToString:friendVerification] ||
+                [type isEqualToString:friendVerificationQuestion]) {
+                continue;
+            }
+            [result addObject:dic];
+        }
+        [result addObject:@{
+            @"type": NSLocalizedString(@"More_personal_settings", @"更多个人设置"),
+            @"control": @"alert"
+        }];
+    }
+    return result;
+}
+
 - (void)clickunbindWechat {
     
     AppWechatUnbindApi *api = [[AppWechatUnbindApi alloc] init];
@@ -514,7 +558,8 @@
         }
     } else if ([dic[@"type"] isEqualToString:NSLocalizedString(@"Friend_verification_question", @"好友验证问题")]) {
         cell.contentLabel.text = self.profile.authQuestion.getMQuestion ? [NSString stringWithFormat:@"%@", self.profile.authQuestion.getMQuestion] : @"";
-        
+    } else if ([dic[@"type"] isEqualToString:NSLocalizedString(@"More_personal_settings", @"更多个人设置")]) {
+        cell.contentLabel.text = @"";
     }
     
     if ([dic[@"control"] isEqualToString:@"alert"]) {
@@ -558,6 +603,7 @@
                                                              }];
         [alert addTextFieldWithConfigurationHandler:^(UITextField *textField) {
             textField.placeholder = NSLocalizedString(@"enter_nickname", @"请输入昵称");
+            textField.text = self.profile.nickname ?: @"";
         }];
         
         [alert addAction:okAction];
@@ -566,11 +612,10 @@
         
         
     } else if ([dic[@"type"] isEqualToString:NSLocalizedString(@"real_name_verification", @"实名认证")]) {
-        if (self.verificationDeatail.length == 0) {
-            return;
-        }
-
         if (self.verifiedRealName.length > 0 || self.verifiedMobile.length > 0) {
+            if (self.verificationDeatail.length == 0) {
+                return;
+            }
             bool allRequiredFinished = [MAXUtils didAllRequiredFinished];
             NSString *okTitle = allRequiredFinished ? NSLocalizedString(@"re_verify", @"重新认证") :
             NSLocalizedString(@"continue_verify", @"继续认证");
@@ -646,6 +691,10 @@
         [self presentViewController:alert animated:YES completion:nil];
 
         
+    } else if ([dic[@"type"] isEqualToString:NSLocalizedString(@"More_personal_settings", @"更多个人设置")]) {
+        ProfileSettingViewController *vc = [[ProfileSettingViewController alloc] initForMorePersonalSettings];
+        vc.profile = self.profile;
+        [self.navigationController pushViewController:vc animated:YES];
     } else if ([dic[@"type"] isEqualToString:NSLocalizedString(@"Public_info", @"公开信息")]) {
         UIAlertController* alert = [UIAlertController alertControllerWithTitle:NSLocalizedString(@"Set_public_profile", @"设置公开信息")
                                                                        message:NSLocalizedString(@"public_info_message", @"好友可见的信息，可用于实现个性签名之类的功能")
@@ -667,6 +716,7 @@
                                                              }];
         [alert addTextFieldWithConfigurationHandler:^(UITextField *textField) {
             textField.placeholder = NSLocalizedString(@"enter_public_profile", @"请输入公开信息");
+            textField.text = self.profile.publicInfo ?: @"";
         }];
         
         [alert addAction:okAction];
@@ -695,6 +745,7 @@
                                                              }];
         [alert addTextFieldWithConfigurationHandler:^(UITextField *textField) {
             textField.placeholder = NSLocalizedString(@"enter_private_profile", @"请输入私密信息");
+            textField.text = self.profile.privateInfo ?: @"";
         }];
         
         [alert addAction:okAction];
@@ -803,7 +854,9 @@
         _tableView.delegate = self;
         _tableView.dataSource = self;
         _tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
-        _tableView.tableHeaderView = self.headerView;
+        if (!self.showMorePersonalSettingsOnly) {
+            _tableView.tableHeaderView = self.headerView;
+        }
         [self.view addSubview:_tableView];
     }
     return _tableView;
@@ -811,6 +864,8 @@
 
 - (void)choiseImage {
     TZImagePickerController *imagePickerVc = [[TZImagePickerController alloc] initWithMaxImagesCount:1 delegate:self];
+    imagePickerVc.modalPresentationStyle = UIModalPresentationFullScreen;
+    [MAXUtils configurePhotoPickerNavigation:imagePickerVc];
     imagePickerVc.cropRect = CGRectMake(0, (MAXScreenH - MAXScreenW) / 2 , MAXScreenW, MAXScreenW);
     imagePickerVc.allowCrop = YES;
     [imagePickerVc setDidFinishPickingPhotosHandle:^(NSArray<UIImage *> *photos, NSArray *assets, BOOL isSelectOriginalPhoto) {
@@ -836,7 +891,8 @@
 }
 
 - (void)setUpNavItem{
-    [self setNavigationBarTitle:NSLocalizedString(@"Personal_profile", @"个人资料") navLeftButtonIcon:@"blackback"];
+    NSString *title = self.showMorePersonalSettingsOnly ? NSLocalizedString(@"More_personal_settings", @"更多个人设置") : NSLocalizedString(@"Personal_profile", @"个人资料");
+    [self setNavigationBarTitle:title navLeftButtonIcon:@"blackback"];
 }
 
 

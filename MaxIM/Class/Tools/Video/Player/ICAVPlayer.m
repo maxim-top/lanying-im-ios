@@ -14,6 +14,9 @@
 @property (nonatomic, weak) UIView *fromView;
 @property (nonatomic, weak) UIView *toContainerView;
 @property (nonatomic, assign) BOOL fromNavigationBarHidden;
+@property (nonatomic, assign) BOOL embedded;
+@property (nonatomic, assign) CGFloat embeddedZoomScale;
+@property (nonatomic, assign) BOOL observingItemStatus;
 
 @end
 
@@ -61,9 +64,52 @@
 
 }
 
+- (void)embedInView:(UIView *)container {
+    if (!self.embedded) {
+        self.embeddedZoomScale = 1;
+        UIPinchGestureRecognizer *pinch = [[UIPinchGestureRecognizer alloc] initWithTarget:self action:@selector(pinchEmbeddedVideo:)];
+        for (UIGestureRecognizer *gesture in self.gestureRecognizers) {
+            if ([gesture isKindOfClass:[UITapGestureRecognizer class]]) [gesture requireGestureRecognizerToFail:pinch];
+        }
+        [self addGestureRecognizer:pinch];
+        self.clipsToBounds = YES;
+    }
+    self.embedded = YES;
+    self.frame = container.bounds;
+    self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    self.playerLayer.videoGravity = AVLayerVideoGravityResizeAspect;
+    [container addSubview:self];
+    [self setNeedsLayout];
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    if (self.playerLayer) {
+        [CATransaction begin];
+        [CATransaction setDisableActions:YES];
+        self.playerLayer.bounds = (CGRect){CGPointZero, self.bounds.size};
+        self.playerLayer.position = CGPointMake(CGRectGetMidX(self.bounds), CGRectGetMidY(self.bounds));
+        [CATransaction commit];
+    }
+}
+
+- (void)pinchEmbeddedVideo:(UIPinchGestureRecognizer *)gesture {
+    self.embeddedZoomScale = MIN(4, MAX(1, self.embeddedZoomScale * gesture.scale));
+    gesture.scale = 1;
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    [self.playerLayer setAffineTransform:CGAffineTransformMakeScale(self.embeddedZoomScale, self.embeddedZoomScale)];
+    [CATransaction commit];
+}
+
+- (void)stop {
+    [self releasePlayer];
+}
+
 - (void)addNotificatonForPlayer {
     
     [self.currentItem addObserver:self forKeyPath:@"status" options:NSKeyValueObservingOptionNew context:nil];
+    self.observingItemStatus = YES;
     NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
     [center addObserver:self selector:@selector(videoPlayError:) name:AVPlayerItemPlaybackStalledNotification object:nil];
     [center addObserver:self selector:@selector(videoPlayEnterBack:) name:UIApplicationDidEnterBackgroundNotification object:nil];
@@ -133,7 +179,9 @@
 
 - (void)dismissAnimated:(BOOL)animated completion:(void (^)(void))completion {
     [UIView setAnimationsEnabled:YES];
+    if (!self.embedded) {
     [[UIApplication sharedApplication] setStatusBarHidden:_fromNavigationBarHidden withAnimation:animated ? UIStatusBarAnimationFade : UIStatusBarAnimationNone];
+    }
     if ([self.delegate respondsToSelector:@selector(closePlayerViewAction)]) {
         [self.delegate closePlayerViewAction];
     }
@@ -157,16 +205,17 @@
     _fromView = fromView;
     [_toContainerView addSubview:self];
     
-    CGFloat height = fromView.size.height * MAXScreenW / fromView.size.width;
-    
-    self.frame = CGRectMake(0, 0, MAXScreenW, MAXScreenH);
+    self.frame = _toContainerView.bounds;
+    self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    self.playerLayer.videoGravity = AVLayerVideoGravityResizeAspect;
+    [self setNeedsLayout];
+    [self layoutIfNeeded];
     
     self.alpha = 0;
     
     float oneTime = animated ? 0.5 : 0;
     
     [UIView animateWithDuration:oneTime animations:^{
-        self.playerLayer.frame = CGRectMake(0, MAXScreenH / 2 - height / 2, MAXScreenW, height);
         self.alpha = 1;
     }];
     _fromNavigationBarHidden = [UIApplication sharedApplication].statusBarHidden;
@@ -183,6 +232,11 @@
 }
 
 - (void)releasePlayer {
+    if (self.observingItemStatus) {
+        [self.currentItem removeObserver:self forKeyPath:@"status"];
+        self.observingItemStatus = NO;
+    }
+    [self removeNotification];
     [self.player.currentItem cancelPendingSeeks];
     [self.player.currentItem.asset cancelLoading];
     [self.player pause];

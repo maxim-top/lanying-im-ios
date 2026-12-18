@@ -74,6 +74,9 @@
 @property (nonatomic, strong) GroupCollectionView* collectionView;
 @property (nonatomic, strong) UIButton* leaveBtn;
 @property (nonatomic, strong) NSArray* memberList;
+@property (nonatomic, assign) BOOL conversationPinned;
+@property (nonatomic, assign) BOOL pinStateLoaded;
+@property (nonatomic, assign) BOOL pinRequestInFlight;
 
 @end
 
@@ -92,6 +95,62 @@
 //    [self addLeaveBtn];
     [self getAdminList];
     [self get];
+    [self loadConversationPinState];
+}
+
+- (void)loadConversationPinState {
+    self.pinStateLoaded = NO;
+    __weak typeof(self) weakSelf = self;
+    [[[BMXClient sharedClient] chatService] getPinnedConversationListWithCompletion:^(ListOfLongLong *res, BMXError *error) {
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf || (error && error.errorCode != BMXErrorCode_NoError)) {
+            return;
+        }
+        BOOL pinned = NO;
+        for (int i = 0; i < res.size; i++) {
+            long long *conversationId = [res get:i];
+            if (conversationId && *conversationId == strongSelf.group.groupId) {
+                pinned = YES;
+                break;
+            }
+        }
+        strongSelf.conversationPinned = pinned;
+        strongSelf.pinStateLoaded = YES;
+        [strongSelf.tableView reloadData];
+    }];
+}
+
+- (void)conversationPinSwitchChanged:(UISwitch *)switcher {
+    if (!self.pinStateLoaded || self.pinRequestInFlight) {
+        [switcher setOn:self.conversationPinned animated:YES];
+        return;
+    }
+    BOOL pinned = switcher.on;
+    self.pinRequestInFlight = YES;
+    switcher.enabled = NO;
+    __weak typeof(self) weakSelf = self;
+    void (^completion)(BMXError *) = ^(BMXError *error) {
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf) {
+            return;
+        }
+        strongSelf.pinRequestInFlight = NO;
+        if (error && error.errorCode != BMXErrorCode_NoError) {
+            NSString *messageKey = pinned ? @"conversation_pin_failed" : @"conversation_unpin_failed";
+            [HQCustomToast showDialog:NSLocalizedString(messageKey, @"会话置顶操作失败") time:1.0f];
+            [strongSelf.tableView reloadData];
+            return;
+        }
+        strongSelf.conversationPinned = pinned;
+        [strongSelf.tableView reloadData];
+    };
+
+    BMXChatService *chatService = [[BMXClient sharedClient] chatService];
+    if (pinned) {
+        [chatService pinConversationWithConversationId:self.group.groupId completion:completion];
+    } else {
+        [chatService unpinConversationWithConversationId:self.group.groupId completion:completion];
+    }
 }
 
 #pragma mark - group manager
@@ -193,11 +252,11 @@
         return 1;
     }
     if([self isOwner]) {
-        return 10;
+        return 11;
     }else if(_isAdmin) {
-        return  9;
+        return  10;
     }
-    return 6;
+    return 7;
     
 }
 
@@ -248,6 +307,7 @@
         if(cell == nil) {
             cell = [[GroupCommonCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"GroupCommonCell"];
         }
+        cell.userInteractionEnabled = YES;
         if(row == 0) {
             [cell setMainText:NSLocalizedString(@"Group_ID", @"群ID") detailText:[NSString stringWithFormat:@"%lld", self.group.groupId] switcherFlag:NO switcherTarget:nil switcherSelector:nil];
         }else if(row == 1) {
@@ -276,9 +336,13 @@
             }
             [cell setMainText:NSLocalizedString(@"Block_group_message", @"屏蔽群消息") detailText:modeStr switcherFlag:NO switcherTarget:nil switcherSelector:nil];
         }else if(row == 4) {
+            [cell setMainText:NSLocalizedString(@"Pin_conversation", @"置顶会话") detailText:nil switcherFlag:self.conversationPinned switcherTarget:self switcherSelector:@selector(conversationPinSwitchChanged:)];
+            [cell showAccesor:NO];
+            cell.userInteractionEnabled = self.pinStateLoaded && !self.pinRequestInFlight;
+        }else if(row == 5) {
             [cell setMainText:NSLocalizedString(@"Search_chat_history", @"搜索聊天记录") detailText:@"" switcherFlag:NO switcherTarget:nil switcherSelector:nil];
             [cell showAccesor:YES];
-        } else if(row == 5) {
+        } else if(row == 6) {
             if([self isOwner] || _isAdmin) {
                 [cell setMainText:NSLocalizedString(@"Group_announcement", @"群公告") detailText:@"" switcherFlag:NO switcherTarget:nil switcherSelector:nil];
                 [cell showAccesor:YES];
@@ -287,17 +351,17 @@
                 [cell showAccesor:NO];
                 [cell showSepLine:YES];
             }
-        }else if(row == 6) {
+        }else if(row == 7) {
             [cell setMainText:NSLocalizedString(@"Modify_group_name", @"修改群名称") detailText:@"" switcherFlag:NO switcherTarget:nil switcherSelector:nil];
             [cell showAccesor:YES];
-        } else if(row == 7) {
+        } else if(row == 8) {
             [cell setMainText:NSLocalizedString(@"Group_management", @"群管理") detailText:@"" switcherFlag:NO switcherTarget:nil switcherSelector:nil];
             [cell showAccesor:YES];
-        } else if(row == 8) {
+        } else if(row == 9) {
             [cell setMainText:NSLocalizedString(@"Admin_list", @"管理员列表") detailText:@"" switcherFlag:NO switcherTarget:nil switcherSelector:nil];
             [cell showAccesor:YES];
             [cell showSepLine:YES];
-        } else if(row == 9) {
+        } else if(row == 10) {
             [cell setMainText:[self isOwner] ? NSLocalizedString(@"Dismiss_group", @"解散群") : NSLocalizedString(@"Delete_and_quit", @"删除并退出") detailText:@"" switcherFlag:NO switcherTarget:nil switcherSelector:nil];
             [cell showAccesor:NO];
             [cell showSepLine:YES];
@@ -320,6 +384,7 @@
     NSInteger section = indexPath.section;
     NSArray* arr = @[@"CodeImageViewController",
                      @"",
+                     @"",
                      @"SearchContentViewController",
                      @"GroupPublicViewController",
                      @"GroupChangeNameViewController",
@@ -333,9 +398,9 @@
     }
     
     if(section == 1) {
-        if (row == 9 || (row == 5 && ![self isOwner] && !_isAdmin)){
+        if (row == 10 || (row == 6 && ![self isOwner] && !_isAdmin)){
             [self touchedLeaveGroup];
-        } else if(row > 1 && row < 9) {
+        } else if(row > 1 && row < 10 && row != 4) {
             if (row == 3) {
                 [self showPushModealert];
             }else{
@@ -542,6 +607,14 @@
 -(void) groupMemberCellTouchedAdd
 {
     GroupAddMemberController* ctrl = [[GroupAddMemberController alloc] initWithGroup:self.group hideMemberInfo:self.hideMemberInfo];
+    [ctrl hidesBottomBarWhenPushed];
+    [self.navigationController pushViewController:ctrl animated:YES];
+}
+
+-(void) groupMemberCellTouchedRemove
+{
+    GroupMemberViewController* ctrl = [[GroupMemberViewController alloc] initWithGroup:self.group hideMemberInfo:self.hideMemberInfo];
+    ctrl.selectToRemoveMode = YES;
     [ctrl hidesBottomBarWhenPushed];
     [self.navigationController pushViewController:ctrl animated:YES];
 }

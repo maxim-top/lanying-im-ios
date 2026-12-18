@@ -45,7 +45,7 @@
         if (result.isOK) {
         
         } else {
-            [HQCustomToast showDialog:result.errmsg];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
         
     } failureBlock:^(NSError * _Nullable error) {
@@ -64,7 +64,7 @@
             [self.navigationController popViewControllerAnimated:YES];
             [HQCustomToast showDialog:NSLocalizedString(@"Bind_successfully", @"绑定成功")];
         } else {
-            [HQCustomToast showDialog:result.errmsg];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
         
     } failureBlock:^(NSError * _Nullable error) {

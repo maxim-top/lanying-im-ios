@@ -18,22 +18,28 @@
     if (object == nil) {
         return;
     }
-    NSString *filePathString = [NSString stringWithFormat:@"Documents/%@.archiver",[self modelPath]];
-    NSString *filePath = [NSHomeDirectory() stringByAppendingPathComponent:filePathString];
-    [NSKeyedArchiver archiveRootObject:object toFile:filePath];
+    @synchronized (self) {
+        NSString *filePathString = [NSString stringWithFormat:@"Documents/%@.archiver",[self modelPath]];
+        NSString *filePath = [NSHomeDirectory() stringByAppendingPathComponent:filePathString];
+        [NSKeyedArchiver archiveRootObject:object toFile:filePath];
+    }
 }
 
 + (id)loadObject {
-    NSString *filePathString = [NSString stringWithFormat:@"Documents/%@.archiver",[self modelPath]];
-    NSString *filePath = [NSHomeDirectory() stringByAppendingPathComponent:filePathString];
-    return  [NSKeyedUnarchiver unarchiveObjectWithFile:filePath];
+    @synchronized (self) {
+        NSString *filePathString = [NSString stringWithFormat:@"Documents/%@.archiver",[self modelPath]];
+        NSString *filePath = [NSHomeDirectory() stringByAppendingPathComponent:filePathString];
+        return  [NSKeyedUnarchiver unarchiveObjectWithFile:filePath];
+    }
 }
 
 + (void)clearObject {
-    NSString *filePathString = [NSString stringWithFormat:@"Documents/%@.archiver",[self modelPath]];
-    NSString *filePath = [NSHomeDirectory() stringByAppendingPathComponent:filePathString];
-    NSFileManager *defaultManager = [NSFileManager defaultManager];
-    [defaultManager removeItemAtPath:filePath error:nil];
+    @synchronized (self) {
+        NSString *filePathString = [NSString stringWithFormat:@"Documents/%@.archiver",[self modelPath]];
+        NSString *filePath = [NSHomeDirectory() stringByAppendingPathComponent:filePathString];
+        NSFileManager *defaultManager = [NSFileManager defaultManager];
+        [defaultManager removeItemAtPath:filePath error:nil];
+    }
 }
 
 @end

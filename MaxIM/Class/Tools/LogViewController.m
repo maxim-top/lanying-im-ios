@@ -82,6 +82,7 @@ static const NSUInteger kLineNum = 200;
         _logTextView = [[UITextView alloc] initWithFrame:frame];
         _logTextView.editable = NO;
         _logTextView.font = [UIFont systemFontOfSize:T5_30PX];
+        _logTextView.accessibilityIdentifier = @"log_text_view";
     }
     return _logTextView;
 }

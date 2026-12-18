@@ -143,8 +143,7 @@
         if (result.isOK) {
             [self smsButtonhighlight:YES];
         } else {
-
-            [HQCustomToast showDialog:result.errmsg];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
 
     } failureBlock:^(NSError * _Nullable error) {

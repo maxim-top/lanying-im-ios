@@ -47,6 +47,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)addScanConsuleButton;
 
+- (void)addAccountListButton;
+
 - (void)setPlaceHoderWithText:(NSString *)firstText
                    SecondText:(NSString *)secondText;
 
@@ -68,6 +70,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)addSkipButton;
 
 - (void)showErrorText:(NSString *)errorText;
+- (void)showErrorText:(NSString *)errorText highlightUsername:(BOOL)highlight;
+- (void)showErrorText:(NSString *)errorText highlightUsername:(BOOL)highlight highlightPassword:(BOOL)highlightPassword;
 
 - (void)inputUserName:(NSString *)name;
 

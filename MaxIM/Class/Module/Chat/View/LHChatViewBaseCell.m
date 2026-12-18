@@ -15,7 +15,6 @@
 @interface LHChatViewBaseCell ()
 @property (nonatomic, strong) UIImage *headImage;
 @property (nonatomic, assign) BOOL *isAdmin;
-@property (nonatomic, assign) BOOL *hideMemberInfo;
 @end
 
 @implementation LHChatViewBaseCell
@@ -24,14 +23,15 @@
     [super layoutSubviews];
     CGRect frame = _headImageView.frame;
     frame.origin.x = _messageModel.isSender ? (self.bounds.size.width - _headImageView.frame.size.width - HEAD_X) : HEAD_X;
+    _nameLabel.frame = CGRectMake(CGRectGetMaxX(_headImageView.frame) + 10, CGRectGetMinY(_headImageView.frame) - 2, 80, NAME_LABEL_HEIGHT);
     if (self.messageModel.messageObjc.type == BMXMessage_MessageType_System) {
         [_headImageView setHidden:true];
         frame.origin.x = 0;
         frame.size.width = 0.0;
+        _nameLabel.frame = frame;
     }
     _headImageView.frame = frame;
     
-    _nameLabel.frame = CGRectMake(CGRectGetMaxX(_headImageView.frame) + 10, CGRectGetMinY(_headImageView.frame) - 2, 80, NAME_LABEL_HEIGHT);
 }
 
 - (void)setMessageModel:(LHMessageModel *)messageModel {

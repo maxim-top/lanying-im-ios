@@ -14,6 +14,7 @@
 #import "IMAcount.h"
 #import "IMAcountInfoStorage.h"
 #import <floo-ios/floo_proxy.h>
+#import "BMXError+Description.h"
 #import "AppIDManager.h"
 #import "AppDelegate.h"
 
@@ -22,6 +23,7 @@
 #import "AccountManagementManager.h"
 #import "AccountListStorage.h"
 #import "HostConfigManager.h"
+#import "NetWorkingManager.h"
 #import "MainViewController.h"
 
 @interface AccountMangementViewController ()<UITableViewDataSource, UITableViewDelegate>
@@ -29,6 +31,9 @@
 @property (nonatomic, strong) UITableView *tableView;
 @property (nonatomic, strong) NSArray *accountArray;
 @property (nonatomic, strong) IMAcount *currentAccount;
+@property (nonatomic, assign) BOOL switchingAccount;
+- (void)finishAccountSwitch;
+- (void)showAppIDAfterFailedSwitch:(IMAcount *)account;
 
 @end
 
@@ -57,16 +62,73 @@
 }
 
 - (void)changeNewAccount:(IMAcount *)account{
-
-    [self logoutDealWithData];
-    [self loginWithaccount:account];
-    
+    [self logoutWithNewAccount:account];
 }
 
-- (void)logoutDealWithData {
-    
+- (void)logoutWithNewAccount:(IMAcount *)account {
+    AppDelegate *appDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+    if (self.switchingAccount || appDelegate.accountSwitchInProgress) return;
+    [appDelegate beginAccountSwitchTrace];
+    self.switchingAccount = YES;
+    appDelegate.accountSwitchInProgress = YES;
+    [appDelegate logAccountSwitchStage:@"oldPage.cleanup.begin"];
+    if ([appDelegate.window.rootViewController isKindOfClass:MAXTabBarController.class]) {
+        [(MAXTabBarController *)appDelegate.window.rootViewController removeIMListener];
+    }
+    [appDelegate logAccountSwitchStage:@"oldPage.cleanup.end"];
+    self.tableView.userInteractionEnabled = NO;
+    self.navigationItem.hidesBackButton = YES;
+    [self.view.window endEditing:YES];
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"conversationListLoading" object:nil];
+    [appDelegate logAccountSwitchStage:@"signOut.request"];
+    [[BMXClient sharedClient] signOutWithUid:(long long)[self.currentAccount.usedId longLongValue] ignoreUnbindDevice:NO completion:^(BMXError * _Nonnull error) {
+        [appDelegate logAccountSwitchStage:[NSString stringWithFormat:@"signOut.callback error=%ld", (long)error.errorCode]];
+        if (!error) {
+            [self logoutDealWithData:account];
+        } else {
+            [appDelegate logAccountSwitchStage:@"forceSignOut.request"];
+            [[BMXClient sharedClient] signOutWithUid:[self.currentAccount.usedId longLongValue] ignoreUnbindDevice:YES completion:^(BMXError * _Nonnull error) {
+                [appDelegate logAccountSwitchStage:[NSString stringWithFormat:@"forceSignOut.callback error=%ld", (long)error.errorCode]];
+                if (error) {
+                    [self showAppIDAfterFailedSwitch:account];
+                    [HQCustomToast showDialog:error.localizedDescription];
+                    return;
+                }
+                [self logoutDealWithData:account];
+            }];
+        }
+    }];
+
+}
+
+- (void)finishAccountSwitch {
+    AppDelegate *appDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+    [appDelegate logAccountSwitchStage:@"switch.unlockUI"];
+    appDelegate.accountSwitchInProgress = NO;
+    self.switchingAccount = NO;
+    self.tableView.userInteractionEnabled = YES;
+    self.navigationItem.hidesBackButton = NO;
+    [HQCustomToast hideWating];
+}
+
+- (void)showAppIDAfterFailedSwitch:(IMAcount *)account {
+    [(AppDelegate *)UIApplication.sharedApplication.delegate logAccountSwitchStage:@"switch.failure.showAppID.begin"];
+    [IMAcountInfoStorage clearObject];
+    [AppIDManager changeAppid:account.appid isSave:YES];
+    [[NetWorkingManager netWorkingManager] resetHeaderWithAppID:account.appid];
+    AppDelegate *appDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+    // Keep the switch flag set until the prefilled AppID page is installed.
+    [appDelegate removeIMListenerAndLogout];
+    [self finishAccountSwitch];
+    [appDelegate logAccountSwitchStage:@"switch.failure.showAppID.end"];
+    [appDelegate finishAccountSwitchTrace];
+}
+
+- (void)logoutDealWithData:(IMAcount *)account {
+    [(AppDelegate *)UIApplication.sharedApplication.delegate logAccountSwitchStage:@"oldAccount.clearStorage"];
     [AppIDManager clearAppid];
     [IMAcountInfoStorage clearObject];
+    [self loginWithaccount:account];
 }
 
 - (void)loginWithaccount:(IMAcount *)account {
@@ -83,63 +145,61 @@
     [HostConfigManager sharedManager].IMServer = account.IMServer;
     [HostConfigManager sharedManager].IMPort = account.IMPort;
     [HostConfigManager sharedManager].restServer = account.restServer;
+    [appDelegate logAccountSwitchStage:@"hostConfig.update.begin"];
     [[HostConfigManager sharedManager]  updataConfig];
+    [appDelegate logAccountSwitchStage:@"hostConfig.update.end"];
     
+    [appDelegate logAccountSwitchStage:@"changeAppID.request"];
     [[BMXClient sharedClient] changeAppIdWithAppId  :account.appid completion:^(BMXError * _Nonnull error) {
+        [appDelegate logAccountSwitchStage:[NSString stringWithFormat:@"changeAppID.callback error=%ld", (long)error.errorCode]];
         if (!error) {
+            [[NetWorkingManager netWorkingManager] resetHeaderWithAppID:account.appid];
             [self signByaccount:account];
         } else {
-            [IMAcountInfoStorage clearObject]; //清除当前存储的账号
-            AppDelegate *appDelegate = (AppDelegate *)[UIApplication sharedApplication].delegate;
-            [appDelegate userLogout];
-            // 切换失败之后，退出登录状态，但是保存切换后的appid
-            [appDelegate reloadAppID:account.appid];
+            [self showAppIDAfterFailedSwitch:account];
         }
-        [[NSNotificationCenter defaultCenter] postNotificationName:@"conversationListLoading" object:nil];
     }];
 }
 
 - (void)signByaccount:(IMAcount *)account {
+    AppDelegate *traceDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+    [traceDelegate logAccountSwitchStage:@"signIn.request"];
         [[BMXClient sharedClient] signInByNameWithName:account.userName password:account.password completion:^(BMXError * _Nonnull error) {
+                [traceDelegate logAccountSwitchStage:[NSString stringWithFormat:@"signIn.callback error=%ld", (long)error.errorCode]];
                 if (!error) {
-                    
-                    MAXLog(@"登录成功 username = %@ , password = %@",account.userName, account.password);
+                    [traceDelegate logAccountSwitchStage:@"loginTime.save.begin"];
+                    [IMAcountInfoStorage recordSuccessfulLoginForUserName:account.userName appID:[[BMXClient sharedClient] getSDKConfig].getAppID];
+
+                    [traceDelegate logAccountSwitchStage:@"loginTime.save.end"];
         //            [self uploadAppIdIfNeededWithUserName:name];
-                    
+
+                    [traceDelegate logAccountSwitchStage:@"newAccount.prepare.begin"];
                     [self saveLastLoginAppid];
-                    
+
                     [self getAppTokenWithName:account.userName password:account.password];
-                    
+
                     [self getProfile];
-                    
+
                     [self bindDeviceToken];
-                    
-                    [self saveIMAcountName:account.userName password:account.password];
-                    
-                    IMAcount *account = [IMAcountInfoStorage loadObject];
+
+                    // The new main page needs the target user ID immediately;
+                    // the asynchronous profile refresh may not have returned yet.
                     account.isLogin = YES;
                     [IMAcountInfoStorage saveObject:account];
-                    
+                    [traceDelegate logAccountSwitchStage:@"newAccount.prepare.end"];
 
-                    [UIApplication sharedApplication].delegate.window.rootViewController = [MAXGlobalTool share].rootViewController;
-                    
-                    [[NSNotificationCenter defaultCenter] postNotificationName:@"loginSuccess" object:nil];
-                    
-                    [[MAXGlobalTool share].rootViewController removeIMListener];
-                    
-                    AppDelegate *appDelegate = (AppDelegate *)[UIApplication sharedApplication].delegate;
-                    [appDelegate userLogout];
+                    AppDelegate *appDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+                    // Rebuild the main page for the new account behind its splash.
+                    [appDelegate removeIMListenerAndLogout];
+                    [self finishAccountSwitch];
+                    [traceDelegate logAccountSwitchStage:@"newPage.listeners.begin"];
                     [[MAXGlobalTool share].rootViewController addIMListener];
-
-                    
-                    
-                }else {
-                    
-                    [IMAcountInfoStorage clearObject]; //清除当前存储的账号
-                    AppDelegate *appDelegate = (AppDelegate *)[UIApplication sharedApplication].delegate;
-                    [appDelegate userLogout];
-                    // 切换失败之后，退出登录状态，但是保存切换后的appid
-                    [appDelegate reloadAppID:account.appid];
+                    [traceDelegate logAccountSwitchStage:@"newPage.listeners.end"];
+                    [traceDelegate logAccountSwitchStage:@"loginSuccess.post.begin"];
+                    [[NSNotificationCenter defaultCenter] postNotificationName:@"loginSuccess" object:nil];
+                    [traceDelegate logAccountSwitchStage:@"loginSuccess.post.end"];
+                } else {
+                    [self showAppIDAfterFailedSwitch:account];
                 }
             }];
     
@@ -187,13 +247,15 @@
 }
 
 - (void)saveIMAcountName:(NSString *)name password:(NSString *)password {
-    
-    IMAcount *a = [[IMAcount alloc] init];
-    a.isLogin = YES;
-    a.password = password;
-    a.userName = [NSString stringWithFormat:@"%@", name];
-    [IMAcountInfoStorage saveObject: a];
-    
+    IMAcount *account = [IMAcountInfoStorage loadObject];
+    if (!account) {
+        account = [[IMAcount alloc] init];
+    }
+    account.isLogin = YES;
+    account.password = password;
+    account.userName = [NSString stringWithFormat:@"%@", name];
+    [IMAcountInfoStorage debugLogSaveRequest:account source:@"AccountMangement saveIMAcountName"];
+    [IMAcountInfoStorage saveObject:account];
 }
 
 - (void)bindDeviceToken {
@@ -209,8 +271,12 @@
     [[[BMXClient sharedClient] userService] getProfile:YES completion:^(BMXUserProfile *profile, BMXError *aError) {
         if (!aError) {
             IMAcount *account = [IMAcountInfoStorage loadObject];
+            if (!account) {
+                account = [[IMAcount alloc] init];
+            }
             account.usedId = [NSString stringWithFormat:@"%lld", profile.userId];
             account.userName = profile.username;
+            [IMAcountInfoStorage debugLogSaveRequest:account source:@"AccountMangement getProfile"];
             [IMAcountInfoStorage saveObject:account];
             account.appid = [[BMXClient sharedClient] getSDKConfig].getAppID;
             [self saveAccountToLoaclListWithaccount:account];
@@ -235,8 +301,15 @@
     [api startWithSuccessBlock:^(ApiResult * _Nullable result) {
         if (result.isOK) {
             IMAcount *account = [IMAcountInfoStorage loadObject];
+            if (!account) {
+                account = [[IMAcount alloc] init];
+                account.userName = name;
+                account.password = password;
+                account.isLogin = YES;
+            }
             NSDictionary *dic = result.resultData;
             account.token = dic[@"token"];
+            [IMAcountInfoStorage debugLogSaveRequest:account source:@"AccountMangement getAppTokenWithName"];
             [IMAcountInfoStorage saveObject:account];
             MAXLog(@"已获取token");
             

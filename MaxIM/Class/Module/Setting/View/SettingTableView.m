@@ -7,11 +7,13 @@
 //
 
 #import "SettingTableView.h"
+#import "PushSettingsViewController.h"
 #import "UIView+BMXframe.h"
 #import "MAXBlackListViewController.h"
 #import "ProfileSettingViewController.h"
 #import <UIImageView+WebCache.h>
 #import "IMAcountInfoStorage.h"
+#import "IMAcount.h"
 #import "TitleSwitchTableViewCell.h"
 #import "AppDelegate.h"
 #import "DeviceManagmentViewController.h"
@@ -19,11 +21,12 @@
 #import "CodeImageViewController.h"
 #import "AboutUsViewController.h"
 #import "AccountMangementViewController.h"
+#import "RTCSettingsViewController.h"
 #import "AppIDManager.h"
 #import "LanyingLangManager.h"
 #import "MaxGlobalTool.h"
-#import "IMAcount.h"
-#import "IMAcountInfoStorage.h"
+#import "MAXUtils.h"
+#import <SafariServices/SafariServices.h>
 #import <floo-ios/floo_proxy.h>
 #include "TextRenderStorage.h"
 
@@ -31,6 +34,8 @@
 static CGFloat nameLabelleft = 36;
 
 @interface SettingTableView()<UITableViewDelegate,UITableViewDataSource, TitleSwitchTableViewCellDelegate>
+
+@property (nonatomic, strong) NSArray<NSNumber *> *sectionRowCounts;
 
 @property (nonatomic, strong) NSArray *titleArray;
 @property (nonatomic, strong) UIView *footView;
@@ -51,6 +56,30 @@ static CGFloat nameLabelleft = 36;
 
 @implementation SettingTableView
 
++ (NSArray<NSString *> *)orderedSettingIdentifiers {
+    return @[
+        @"switch_account",
+        @"push_settings",
+        @"download_thumbnail_audio",
+        @"render_markdown",
+        @"accept_group_invitation",
+        @"my_profile",
+        @"blacklist",
+        @"rtc_settings",
+        @"user_service",
+        @"privacy_policy",
+        @"language",
+        @"device_management",
+        @"review_app_store",
+        @"about_us",
+        @"delete_account"
+    ];
+}
+
++ (NSArray<NSNumber *> *)defaultSectionRowCounts {
+    return @[@2, @3, @7, @3];
+}
+
 - (instancetype)initWithFrame:(CGRect)frame style:(UITableViewStyle)style {
     if (self = [super initWithFrame:frame style:style]) {
         [self p_configOwnProperties];
@@ -68,6 +97,7 @@ static CGFloat nameLabelleft = 36;
         self.estimatedSectionFooterHeight = 0;
         
         self.cellDataArray = [NSArray arrayWithArray:[self getSettingConfigDataArray]];
+        self.sectionRowCounts = [SettingTableView defaultSectionRowCounts];
         MAXLog(@"%ld", self.cellDataArray.count);
     }
     return self;
@@ -76,9 +106,20 @@ static CGFloat nameLabelleft = 36;
 #pragma mark - data
 - (NSArray *)getSettingConfigDataArray {
     NSDictionary *configDic = [NSDictionary dictionaryWithDictionary:[self readLocalFileWithName:@"setting"]];
+    NSArray *cells = configDic[@"cells"];
+    NSMutableDictionary *mapping = [NSMutableDictionary dictionary];
+    for (NSDictionary *dic in cells) {
+        NSString *identifier = dic[@"id"];
+        if (identifier) {
+            mapping[identifier] = dic;
+        }
+    }
     NSMutableArray *dataArray = [NSMutableArray array];
-    for (NSDictionary *dic in configDic[@"cells"]) {
-        [dataArray addObject:dic];
+    for (NSString *identifier in [SettingTableView orderedSettingIdentifiers]) {
+        NSDictionary *dic = mapping[identifier];
+        if (dic) {
+            [dataArray addObject:dic];
+        }
     }
     return dataArray;
 }
@@ -114,8 +155,46 @@ static CGFloat nameLabelleft = 36;
     self.nameLabel.text = NSLocalizedString(@"login_pls", @"请登录");
     [self reloadData];
     [IMAcountInfoStorage clearObject];
-    
-    [appDelegate userLogout];
+    [appDelegate removeIMListenerAndLogout];
+}
+
+- (void)presentDeleteAccountPasswordPrompt {
+    UIAlertController *passwordAlert = [UIAlertController alertControllerWithTitle:NSLocalizedString(@"Login_with_password_to_verify", @"登录密码验证身份") message:nil preferredStyle:UIAlertControllerStyleAlert];
+    __weak typeof(self) weakSelf = self;
+    [passwordAlert addTextFieldWithConfigurationHandler:^(UITextField * _Nonnull textField) {
+        textField.secureTextEntry = YES;
+        textField.placeholder = NSLocalizedString(@"Enter_login_password", @"输入登录密码");
+    }];
+    UIAlertAction *confirmAction = [UIAlertAction actionWithTitle:NSLocalizedString(@"Confirm", @"确定") style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
+        UITextField *passwordField = passwordAlert.textFields.firstObject;
+        if (![passwordField.text length]) {
+            [HQCustomToast showDialog:NSLocalizedString(@"Enter_login_password", @"输入登录密码")];
+            return;
+        }
+        IMAcount *localAccount = [IMAcountInfoStorage loadObject];
+        if (![passwordField.text isEqualToString:localAccount.password]) {
+            [HQCustomToast showDialog:NSLocalizedString(@"Login_password_incorrect", @"登录密码不正确")];
+            return;
+        }
+        [HQCustomToast showWating];
+        [[BMXClient sharedClient] deleteAccountWithPassword:passwordField.text completion:^(BMXError * _Nonnull error) {
+            [HQCustomToast hideWating];
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf) {
+                return;
+            }
+            if (!error) {
+                [strongSelf dealWithLogout];
+            } else {
+                NSString *errMsg = [error description];
+                [HQCustomToast showDialog:errMsg];
+            }
+        }];
+    }];
+    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:NSLocalizedString(@"Cancel", @"取消") style:UIAlertActionStyleCancel handler:nil];
+    [passwordAlert addAction:confirmAction];
+    [passwordAlert addAction:cancelAction];
+    [self.currentViewController presentViewController:passwordAlert animated:YES completion:nil];
 }
 
 - (void)tapCodeImageView:(UITapGestureRecognizer*)tap {
@@ -135,6 +214,15 @@ static CGFloat nameLabelleft = 36;
     ProfileSettingViewController *vc = [[ProfileSettingViewController alloc] init];
     vc.hidesBottomBarWhenPushed = YES;
     [self.currentViewController.navigationController pushViewController:vc animated:YES];
+}
+
+- (void)presentSafariViewControllerWithURLString:(NSString *)urlString {
+    NSURL *url = [NSURL URLWithString:urlString];
+    if (url == nil) {
+        return;
+    }
+    SFSafariViewController *safariViewController = [[SFSafariViewController alloc] initWithURL:url];
+    [self.currentViewController presentViewController:safariViewController animated:YES completion:nil];
 }
 
 - (void)p_configOwnProperties {
@@ -210,23 +298,25 @@ static CGFloat nameLabelleft = 36;
 
 #pragma mark - UITableViewDataSource
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView{
-    return 3;
+    return self.sectionRowCounts.count;
 }
 
 -(UIView*) tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section
 {
     switch (section) {
-        case 0:
-            return [self sectionHeaderViewWithTitle:@""];
-        case 1:
-            return [self sectionHeaderViewWithTitle:NSLocalizedString(@"In-app_Notification", @"应用内通知")];
-        case 2:
-            return [self sectionHeaderViewWithTitle:@""];
-        default:
-            return [self sectionHeaderViewWithTitle:@""];
-    }
-    return [self sectionHeaderViewWithTitle:@""];
-}
+               case 0:
+                   return [self sectionHeaderViewWithTitle:@""];
+               case 1:
+                   return [self sectionHeaderViewWithTitle:@""];
+               case 2:
+                   return [self sectionHeaderViewWithTitle:@""];
+               case 3:
+                   return [self sectionHeaderViewWithTitle:@""];
+               default:
+                   return [self sectionHeaderViewWithTitle:@""];
+           }
+           return [self sectionHeaderViewWithTitle:@""];
+       }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     TitleSwitchTableViewCell *cell = [TitleSwitchTableViewCell cellWithTableView:tableView];
@@ -239,37 +329,27 @@ static CGFloat nameLabelleft = 36;
     cell.titleLabel.text = dic[@"type"];
     cell.delegate = self;
     cell.titleLabel.font = [UIFont fontWithName:@"PingFangSC-Medium" size:16];
+    NSString *identifier = dic[@"id"] ?: dic[@"type"];
     if ([dic[@"control"] isEqualToString:@"0"] || [dic[@"control"] isEqualToString:@"alert"]) {
-        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
         [cell.mswitch setHidden:YES];
+        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     } else {
         [cell.mswitch setHidden:NO];
         cell.accessoryType = UITableViewCellAccessoryNone;
     }
-    if ([cell.titleLabel.text isEqualToString:NSLocalizedString(@"Accept_new_message_notification", @"接受推送提醒")]) {
-        [cell.mswitch setOn:self.profile.messageSetting.getMPushEnabled];
-    } else if ([cell.titleLabel.text isEqualToString:NSLocalizedString(@"Vibrate", @"震动")]) {
-        [cell.mswitch setOn:self.profile.messageSetting.getMNotificationVibrate];
-    } else if ([cell.titleLabel.text isEqualToString:NSLocalizedString(@"Sound", @"声音")]) {
-        [cell.mswitch setOn:self.profile.messageSetting.getMNotificationSound];
-    } else if ([cell.titleLabel.text isEqualToString:NSLocalizedString(@"Whether_to_render_text_in_markdown", @"自动识别Markdown消息")]) {
-        NSString *renderType  = [TextRenderStorage loadObject];
-        [cell.mswitch setOn:![renderType isEqualToString:@"0"]];
-    } else if ([cell.titleLabel.text isEqualToString:NSLocalizedString(@"Whether_to_download_thumbnail_attachments_automatically", @"是否自动下载缩略图附件")]) {
+    if ([identifier isEqualToString:@"switch_account"]) {
+        [cell.mswitch setHidden:YES];
+    } else if ([identifier isEqualToString:@"push_settings"]) {
+        [cell.mswitch setHidden:YES];
+        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+    } else if ([identifier isEqualToString:@"download_thumbnail_audio"]) {
         [cell.mswitch setOn:self.profile.messageSetting.getMAutoDownloadAttachment];
-    } else if ([cell.titleLabel.text isEqualToString:NSLocalizedString(@"Whether_to_accept_group_invitation_automatically", @"是否自动接受群邀请")]) {
+    } else if ([identifier isEqualToString:@"render_markdown"]) {
+        NSString *renderType = [TextRenderStorage loadObject];
+        [cell.mswitch setOn:![renderType isEqualToString:@"0"]];
+    } else if ([identifier isEqualToString:@"accept_group_invitation"]) {
         [cell.mswitch setOn:self.profile.isAutoAcceptGroupInvite];
-    } else if ([cell.titleLabel.text isEqualToString:NSLocalizedString(@"Whether_to_push_details", @"是否推送详情")]) {
-        [cell.mswitch setOn:self.profile.messageSetting.getMPushDetail];
-    }  else if ([cell.titleLabel.text isEqualToString:NSLocalizedString(@"About_Us", @"关于")]) {
-        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-    } else if ([cell.titleLabel.text isEqualToString:NSLocalizedString(@"Del_Account", @"删除账号")]) {
-        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-    } else if ([cell.titleLabel.text isEqualToString:NSLocalizedString(@"Set_push_nickname", @"设置推送昵称")]) {
-        cell.contentLabel.text = self.profile.messageSetting.getMPushNickname;
-        cell.contentLabel.right = MAXScreenW - 50;
-    }
-    if ([cell.titleLabel.text isEqualToString:NSLocalizedString(@"Language", @"语言")]) {
+    } else if ([identifier isEqualToString:@"language"]) {
         NSString *currLan = [LanyingLangManager userLanguage];
         if (currLan.length == 0) {
             currLan = [NSLocale preferredLanguages].firstObject;
@@ -280,7 +360,19 @@ static CGFloat nameLabelleft = 36;
             cell.contentLabel.text = [NSString stringWithFormat:NSLocalizedString(@"Chinese", @"简体中文")];
         }
         [cell.mswitch setHidden:YES];
-    } else {
+    } else if ([identifier isEqualToString:@"device_management"] ||
+               [identifier isEqualToString:@"review_app_store"] ||
+               [identifier isEqualToString:@"about_us"] ||
+               [identifier isEqualToString:@"delete_account"] ||
+               [identifier isEqualToString:@"my_profile"] ||
+               [identifier isEqualToString:@"blacklist"] ||
+               [identifier isEqualToString:@"rtc_settings"] ||
+               [identifier isEqualToString:@"user_service"] ||
+               [identifier isEqualToString:@"privacy_policy"]) {
+        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        [cell.mswitch setHidden:YES];
+    }
+    if (![identifier isEqualToString:@"language"]) {
         cell.contentLabel.text = @"";
     }
     return cell;
@@ -294,65 +386,30 @@ static CGFloat nameLabelleft = 36;
         previousSectionsRows += rows;
     }
     NSDictionary *dic = self.cellDataArray[previousSectionsRows + indexPath.row];
-    NSString *str = dic[@"type"];
+    NSString *identifier = dic[@"id"] ?: dic[@"type"];
     BOOL state = mswtich.on ? YES : NO;
-    
-   if ([str isEqualToString:NSLocalizedString(@"Accept_new_message_notification", @"接受推送提醒")]) {
-        [[[BMXClient sharedClient] userService] setEnablePush:state completion:^(BMXError *error) {
-            if (!error) {
-                [HQCustomToast showDialog:NSLocalizedString(@"Set_successfully", @"设置成功")];
-            }
-        }];
-    } else if ([str isEqualToString:NSLocalizedString(@"Vibrate", @"震动")]) {
-        [[[BMXClient sharedClient] userService] setNotificationVibrate:state completion:^(BMXError *error) {
-            if (!error) {
-                [HQCustomToast showDialog:NSLocalizedString(@"Set_successfully", @"设置成功")];
-            }
-        }];
-    } else if ([str isEqualToString:NSLocalizedString(@"Sound", @"声音")]) {
-        [[[BMXClient sharedClient] userService] setNotificationSound:state completion:^(BMXError *error) {
-            if (!error) {
-                [HQCustomToast showDialog:NSLocalizedString(@"Set_successfully", @"设置成功")];
-            }
-        }];
-    } else if ([str isEqualToString:NSLocalizedString(@"Whether_to_push_details", @"是否推送详情")]) {
-        [[[BMXClient sharedClient] userService] setEnablePushDetaile:state completion:^(BMXError *error) {
-            if (!error) {
-                [HQCustomToast showDialog:NSLocalizedString(@"Set_successfully", @"设置成功")];
-            }
-        }];
-    } else if ([str isEqualToString:NSLocalizedString(@"Whether_to_render_text_in_markdown", @"自动识别Markdown消息")]) {
-        NSString *renderType  = [TextRenderStorage loadObject];
-        NSString *newType = [renderType isEqualToString:@"0"] ? @"1" : @"0";
-        [TextRenderStorage saveObject: newType];
-    } else if ([str isEqualToString:NSLocalizedString(@"Whether_to_download_thumbnail_attachments_automatically", @"是否自动下载缩略图附件")]) {
-        [[[BMXClient sharedClient] userService] setAutoDownloadAttachment:state completion:^(BMXError *error) {
-            if (!error) {
-                [HQCustomToast showDialog:NSLocalizedString(@"Set_successfully", @"设置成功")];
-            }
-        }];
-    } else if ([str isEqualToString:NSLocalizedString(@"Whether_to_accept_group_invitation_automatically", @"是否自动接受群邀请")]) {
+    if ([identifier isEqualToString:@"accept_group_invitation"]) {
         [[[BMXClient sharedClient] userService] setAutoAcceptGroupInvite:state completion:^(BMXError *error) {
             if (!error) {
                 [HQCustomToast showDialog:NSLocalizedString(@"Set_successfully", @"设置成功")];
             }
         }];
+    } else if ([identifier isEqualToString:@"render_markdown"]) {
+        NSString *renderType  = [TextRenderStorage loadObject];
+        NSString *newType = [renderType isEqualToString:@"0"] ? @"1" : @"0";
+        [TextRenderStorage saveObject: newType];
+    } else if ([identifier isEqualToString:@"download_thumbnail_audio"]) {
+        [[[BMXClient sharedClient] userService] setAutoDownloadAttachment:state completion:^(BMXError *error) {
+            if (!error) {
+                [HQCustomToast showDialog:NSLocalizedString(@"Set_successfully", @"设置成功")];
+            }
+        }];
     }
-    
 }
 
+
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    switch (section) {
-        case 0:
-            return 3;
-        case 1:
-            return 2;
-        case 2:
-            return 9;
-        default:
-            return 0;
-    }
-    return 0;
+    return [self.sectionRowCounts[section] integerValue];
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
@@ -368,7 +425,7 @@ static CGFloat nameLabelleft = 36;
         case 0:
             return 0.001f;
         case 1:
-            return 35.0f;
+            return 10.0f;
         case 2:
             return 10;
         default:
@@ -384,34 +441,61 @@ static CGFloat nameLabelleft = 36;
         previousSectionsRows += rows;
     }
     NSDictionary *dic = self.cellDataArray[previousSectionsRows + indexPath.row];
-    NSString *str = [NSString stringWithFormat:@"%@", dic[@"type"]];
-    if ([str isEqualToString:NSLocalizedString(@"Switch_account", @"切换账号")]) {
+    NSString *identifier = dic[@"id"] ?: dic[@"type"];
+    if ([identifier isEqualToString:@"switch_account"]) {
         AccountMangementViewController *vc = [[AccountMangementViewController alloc] init];
         vc.hidesBottomBarWhenPushed = YES;
         [self.currentViewController.navigationController pushViewController:vc animated:YES];
-    } else if ([str isEqualToString:NSLocalizedString(@"Personal_profile", @"个人资料")]) {
+    } else if ([identifier isEqualToString:@"push_settings"]) {
+        PushSettingsViewController *vc = [[PushSettingsViewController alloc] init];
+        vc.profile = self.profile;
+        vc.hidesBottomBarWhenPushed = YES;
+        [self.currentViewController.navigationController pushViewController:vc animated:YES];
+    } else if ([identifier isEqualToString:@"my_profile"]) {
         ProfileSettingViewController *vc = [[ProfileSettingViewController alloc] init];
         vc.hidesBottomBarWhenPushed = YES;
         [self.currentViewController.navigationController pushViewController:vc animated:YES];
-    } else if ([str isEqualToString:NSLocalizedString(@"List_of_blacklists", @"黑名单列表")]) {
+    } else if ([identifier isEqualToString:@"blacklist"]) {
         MAXBlackListViewController *vc = [[MAXBlackListViewController alloc] init];
         vc.hidesBottomBarWhenPushed = YES;
         [self.currentViewController.navigationController pushViewController:vc animated:YES];
-    } else if ([dic[@"type"] isEqualToString:NSLocalizedString(@"Language", @"语言")]) {
+    } else if ([identifier isEqualToString:@"rtc_settings"]) {
+        RTCSettingsViewController *vc = [[RTCSettingsViewController alloc] init];
+        vc.hidesBottomBarWhenPushed = YES;
+        [self.currentViewController.navigationController pushViewController:vc animated:YES];
+    } else if ([identifier isEqualToString:@"user_service"]) {
+        [self presentSafariViewControllerWithURLString:NSLocalizedString(@"protocol_terms", @"https://www.lanyingim.com/terms")];
+    } else if ([identifier isEqualToString:@"privacy_policy"]) {
+        [self presentSafariViewControllerWithURLString:NSLocalizedString(@"protocol_privacy", @"https://www.lanyingim.com/privacy")];
+    } else if ([identifier isEqualToString:@"language"]) {
         UIAlertController* alert = [UIAlertController alertControllerWithTitle:NSLocalizedString(@"Switch_language", @"设置语言") message:nil preferredStyle:UIAlertControllerStyleActionSheet];
-       
+
         UIAlertAction* action1 = [UIAlertAction actionWithTitle:NSLocalizedString(@"English", @"English") style:UIAlertActionStyleDefault                                                        handler:^(UIAlertAction * action) {
             [LanyingLangManager setUserLanguage:@"en"];
+            MAXTabBarController *oldTabBarController = (MAXTabBarController *)[UIApplication sharedApplication].delegate.window.rootViewController;
+            if ([oldTabBarController isKindOfClass:[MAXTabBarController class]]) {
+                [oldTabBarController removeIMListener];
+            }
             AppDelegate *appDelegate = (AppDelegate *)[UIApplication sharedApplication].delegate;
-            [appDelegate userLogout];
-            [[MAXGlobalTool share].rootViewController addIMListener];
+            [appDelegate setupMainViewController];
+            MAXTabBarController *newVC = (MAXTabBarController *)[MAXGlobalTool share].rootViewController;
+            if (newVC) {
+                [newVC addIMListener];
+            }
         }];
         UIAlertAction* action2 = [UIAlertAction actionWithTitle:NSLocalizedString(@"Chinese", @"简体中文") style:UIAlertActionStyleDefault
             handler:^(UIAlertAction * action) {
             [LanyingLangManager setUserLanguage:@"zh-Hans"];
+            MAXTabBarController *oldTabBarController = (MAXTabBarController *)[UIApplication sharedApplication].delegate.window.rootViewController;
+            if ([oldTabBarController isKindOfClass:[MAXTabBarController class]]) {
+                [oldTabBarController removeIMListener];
+            }
             AppDelegate *appDelegate = (AppDelegate *)[UIApplication sharedApplication].delegate;
-            [appDelegate userLogout];
-            [[MAXGlobalTool share].rootViewController addIMListener];
+            [appDelegate setupMainViewController];
+            MAXTabBarController *newVC = (MAXTabBarController *)[MAXGlobalTool share].rootViewController;
+            if (newVC) {
+                [newVC addIMListener];
+            }
        }];
        UIAlertAction* cancelAction = [UIAlertAction actionWithTitle:NSLocalizedString(@"Cancel", @"取消") style:UIAlertActionStyleCancel
                                                              handler:^(UIAlertAction * action) {
@@ -421,29 +505,22 @@ static CGFloat nameLabelleft = 36;
         [alert addAction:cancelAction];
         [self.currentViewController presentViewController:alert animated:YES completion:nil];
         
-    } else if ([str isEqualToString:NSLocalizedString(@"Device_management", @"设备管理")]){
+    } else if ([identifier isEqualToString:@"device_management"]) {
         DeviceManagmentViewController *vc = [[DeviceManagmentViewController alloc] init];
         vc.hidesBottomBarWhenPushed = YES;
         [self.currentViewController.navigationController pushViewController:vc animated:YES];
-    } else if ([str isEqualToString:NSLocalizedString(@"About_Us", @"关于")]) {
+    } else if ([identifier isEqualToString:@"review_app_store"]) {
+        [MAXUtils requestAppStoreReview];
+    } else if ([identifier isEqualToString:@"about_us"]) {
         AboutUsViewController *vc = [[AboutUsViewController alloc] init];
         vc.hidesBottomBarWhenPushed = YES;
         [self.currentViewController.navigationController pushViewController:vc animated:YES];
         
-    } else if ([str isEqualToString:NSLocalizedString(@"Del_Account", @"删除账号")]) {
+    } else if ([identifier isEqualToString:@"delete_account"]) {
         UIAlertController* alert = [UIAlertController alertControllerWithTitle:NSLocalizedString(@"Del_Account", @"删除账号") message:NSLocalizedString(@"Deletion_can_not_recover", @"账号删除后，您的所有数据都将擦除，不可恢复。确定要删除吗？") preferredStyle:UIAlertControllerStyleActionSheet];
-       
+        
         UIAlertAction* action1 = [UIAlertAction actionWithTitle:NSLocalizedString(@"Confirm", @"确定") style:UIAlertActionStyleDefault                                                        handler:^(UIAlertAction * action) {
-            [HQCustomToast showWating];
-            IMAcount *accout = [IMAcountInfoStorage loadObject];
-            if (accout) {
-                [[BMXClient sharedClient] deleteAccountWithPassword:accout.password completion:^(BMXError * _Nonnull error) {
-                    if (!error) {
-                        [HQCustomToast hideWating];
-                        [self dealWithLogout];
-                    }
-                }];
-            }
+            [self presentDeleteAccountPasswordPrompt];
         }];
         UIAlertAction* cancelAction = [UIAlertAction actionWithTitle:NSLocalizedString(@"Cancel", @"取消") style:UIAlertActionStyleCancel
                                                              handler:^(UIAlertAction * action) {

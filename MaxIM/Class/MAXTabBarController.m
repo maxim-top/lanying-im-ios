@@ -25,6 +25,7 @@
 #import "SettingViewController.h"
 #import "ContactListViewController.h"
 #import "AppIDManager.h"
+#import "MAXAvatarManager.h"
 
 
 typedef enum : NSUInteger {
@@ -36,6 +37,8 @@ typedef enum : NSUInteger {
 
 @interface MAXTabBarController ()<BMXChatServiceProtocol, BMXRTCServiceProtocol, BMXRosterServiceProtocol, BMXUserServiceProtocol, BMXGroupServiceProtocol>
 
+// Captured on the main thread; logging may run on SDK/background queues.
+@property (atomic, weak) AppDelegate *accountSwitchTraceDelegate;
 @property (nonatomic, strong) UITabBarItem *item;
 @property (nonatomic, strong) NSDictionary *tabbarInfoDic;
 
@@ -52,6 +55,11 @@ typedef enum : NSUInteger {
 
 @implementation MAXTabBarController
 
+- (void)p_traceAccountSwitch:(NSString *)stage {
+    AppDelegate *appDelegate = self.accountSwitchTraceDelegate;
+    [appDelegate logAccountSwitchStage:[NSString stringWithFormat:@"%@ page=%@:%p", stage, NSStringFromClass(self.class), self]];
+}
+
 + (instancetype)instance {
     AppDelegate *appDelegate = (AppDelegate *)[UIApplication sharedApplication].delegate;
     UIViewController *vc = appDelegate.window.rootViewController;
@@ -65,6 +73,8 @@ typedef enum : NSUInteger {
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    self.accountSwitchTraceDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+    [self p_traceAccountSwitch:@"tab.viewDidLoad.begin"];
     [self configtabBarItem];
     self.bgView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, MAXScreenW, MAXScreenH)];
     self.bgView.backgroundColor = [UIColor lh_colorWithHex:0x1A18D3];
@@ -76,11 +86,26 @@ typedef enum : NSUInteger {
                                                                       logoHeight)];
     logo.image = [UIImage imageNamed:@"splash"];
     [self.bgView addSubview:logo];
+
+    UILabel *versionLabel = [[UILabel alloc] initWithFrame:CGRectMake(0,
+                                                                      MAXScreenH * 0.8 - 10,
+                                                                      MAXScreenW,
+                                                                      20)];
+    versionLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleBottomMargin;
+    versionLabel.font = [UIFont systemFontOfSize:12.0];
+    versionLabel.textColor = UIColor.whiteColor;
+    versionLabel.textAlignment = NSTextAlignmentCenter;
+    NSString *shortVersion = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+    NSString *buildNumber = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleVersion"];
+    versionLabel.text = [NSString stringWithFormat:@"%@.%@", shortVersion, buildNumber];
+    [self.bgView addSubview:versionLabel];
+
     [self.view addSubview:self.bgView];
     [self.view bringSubviewToFront:self.bgView];
 
     [NetWorkingManager netWorkingManagerWithNetworkStatusListening];
     [self p_addObserver];
+    [self p_traceAccountSwitch:@"tab.viewDidLoad.end splashVisible=1"];
 
 }
 
@@ -104,10 +129,16 @@ typedef enum : NSUInteger {
 }
 
 - (void)conversationListOk {
+    AppDelegate *appDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+    [self p_traceAccountSwitch:[NSString stringWithFormat:@"splash.hide.request switchInProgress=%d currentRoot=%d", appDelegate.accountSwitchInProgress, appDelegate.window.rootViewController == self]];
+    if (appDelegate.accountSwitchInProgress) return;
     [self.bgView setHidden:YES];
+    [self p_traceAccountSwitch:@"splash.hidden"];
+    if (appDelegate.window.rootViewController == self) [appDelegate finishAccountSwitchTrace];
 }
 
 - (void)conversationListLoading {
+    [self p_traceAccountSwitch:@"splash.show"];
     [self.bgView setHidden:NO];
 }
 
@@ -136,19 +167,84 @@ typedef enum : NSUInteger {
 
 - (void)addIMListener {
     BMXClient *client = [BMXClient sharedClient];
-    [[client rosterService] addDelegate:self];
-    [[client chatService] addDelegate:self];
-    [[client rtcService] addDelegate:self];
-    [[client userService] addDelegate:self];
-    [[client groupService] addDelegate:self];
+    if (client) {
+        BMXRosterService *rosterService = [client rosterService];
+        if (rosterService) {
+            [rosterService addDelegate:self];
+        }
+
+        BMXChatService *chatService = [client chatService];
+        if (chatService) {
+            [chatService addDelegate:self];
+        }
+
+        BMXRTCService *rtcService = [client rtcService];
+        if (rtcService) {
+            [rtcService addDelegate:self];
+        }
+
+        BMXUserService *userService = [client userService];
+        if (userService) {
+            [userService addDelegate:self];
+        }
+
+        BMXGroupService *groupService = [client groupService];
+        if (groupService) {
+            [groupService addDelegate:self];
+        }
+    }
 }
 
 - (void)removeIMListener {
+    [self p_traceAccountSwitch:@"tab.listeners.remove.begin"];
+    for (UIViewController *child in self.childViewControllers) {
+        if (![child isKindOfClass:UINavigationController.class]) continue;
+        for (UIViewController *page in ((UINavigationController *)child).viewControllers) {
+            if ([page isKindOfClass:MainViewController.class]) {
+                [(MainViewController *)page stopAccountActivity];
+            } else if ([page isKindOfClass:ContactListViewController.class]) {
+                [(ContactListViewController *)page stopAccountActivity];
+            }
+        }
+    }
     BMXClient *client = [BMXClient sharedClient];
-    [[client rosterService] removeDelegate:self];
-    [[client chatService] removeDelegate:self];
-    [[client userService] removeDelegate:self];
-    [[client groupService] removeDelegate:self];
+    if (client) {
+        BMXRosterService *rosterService = [client rosterService];
+        if (rosterService) {
+            [self p_traceAccountSwitch:@"tab.rosterService.remove.begin"];
+            [rosterService removeDelegate:self];
+            [self p_traceAccountSwitch:@"tab.rosterService.remove.end"];
+        }
+
+        BMXChatService *chatService = [client chatService];
+        if (chatService) {
+            [self p_traceAccountSwitch:@"tab.chatService.remove.begin"];
+            [chatService removeDelegate:self];
+            [self p_traceAccountSwitch:@"tab.chatService.remove.end"];
+        }
+        
+        BMXRTCService *rtcService = [client rtcService];
+        if (rtcService) {
+            [self p_traceAccountSwitch:@"tab.rtcService.remove.begin"];
+            [rtcService removeDelegate:self];
+            [self p_traceAccountSwitch:@"tab.rtcService.remove.end"];
+        }
+
+        BMXUserService *userService = [client userService];
+        if (userService) {
+            [self p_traceAccountSwitch:@"tab.userService.remove.begin"];
+            [userService removeDelegate:self];
+            [self p_traceAccountSwitch:@"tab.userService.remove.end"];
+        }
+
+        BMXGroupService *groupService = [client groupService];
+        if (groupService) {
+            [self p_traceAccountSwitch:@"tab.groupService.remove.begin"];
+            [groupService removeDelegate:self];
+            [self p_traceAccountSwitch:@"tab.groupService.remove.end"];
+        }
+    }
+    [self p_traceAccountSwitch:@"tab.listeners.remove.end"];
 }
 
 #pragma mark - grouplistener
@@ -174,6 +270,7 @@ typedef enum : NSUInteger {
                  memberId:(NSInteger)memberId
                   inviter:(NSInteger)inviter{
     MAXLog(@"群：%@有成员加入:%ld", group.name, (long)memberId);
+    [[MAXAvatarManager sharedManager] refreshCompositeIfCachedForGroup:group];
     [HQCustomToast showToastWithInfo:[NSString stringWithFormat:NSLocalizedString(@"Group_member_joined", @"群：%@有成员加入:%ld"), group.name, (long)memberId]];
 }
 
@@ -184,6 +281,7 @@ typedef enum : NSUInteger {
                memberId:(NSInteger)memberId
                  reason:(NSString *)reason{
     MAXLog(@"群：%@有成员退出:%ld", group.name, (long)memberId);
+    [[MAXAvatarManager sharedManager] refreshCompositeIfCachedForGroup:group];
     [HQCustomToast showToastWithInfo:[NSString stringWithFormat:NSLocalizedString(@"Group_member_quited", @"群：%@有成员退出:%ld"), group.name, (long)memberId]];
 }
 
@@ -322,28 +420,47 @@ typedef enum : NSUInteger {
 
 }
 
+- (void)connectStatusDidChanged:(BMXConnectStatus)status {
+    if (status == BMXConnectStatus_Connected) {
+        AppDelegate *appDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+        IMAcount *account = [IMAcountInfoStorage loadObject];
+        NSString *appID = [[BMXClient sharedClient] getSDKConfig].getAppID;
+        if (!appDelegate.accountSwitchInProgress && account.isLogin &&
+            [account.appid isEqualToString:appID]) {
+            [IMAcountInfoStorage recordSuccessfulLoginForUserName:account.userName appID:appID];
+        }
+    }
+    UINavigationController *navigation = (UINavigationController *)[self.childViewControllers firstObject];
+    if ([NSStringFromClass([navigation.childViewControllers firstObject].class) isEqualToString:@"MainViewController"]) {
+        MainViewController *mainVC = (MainViewController *)[navigation.childViewControllers firstObject];
+        [mainVC updateNetworkConnectionStatus:status];
+    }
+}
 
 - (void)userSignOut:(BMXError *)error userId:(long long)userId {
     MAXLog(@"用户登出");
+    AppDelegate *appDelegate = (AppDelegate *)UIApplication.sharedApplication.delegate;
+    // Account switching owns logout, SDK configuration, and the next root page.
+    if (appDelegate.accountSwitchInProgress) return;
     if (!error || [error errorCode] == BMXErrorCode_UserAuthFailed){
         [AppIDManager clearAppid];
         AppDelegate *appDelegate = [UIApplication sharedApplication].delegate;
         [appDelegate reloadAppID:BMXAppID];
         [IMAcountInfoStorage clearObject];
-        [appDelegate userLogout];
+        [appDelegate removeIMListenerAndLogout];
     }
     if ([error errorCode] == BMXErrorCode_UserKickedByAppDeprecated) {
         UIAlertController* alert = [UIAlertController alertControllerWithTitle: NSLocalizedString(@"version_failed", @"版本失效")
                                                                        message: NSLocalizedString(@"error_code_UserKickedByAppDeprecated", @"当前版本已过时，请立即升级。")
                                                                 preferredStyle: UIAlertControllerStyleAlert];
-        
+
         UIAlertAction* okAction = [UIAlertAction actionWithTitle:NSLocalizedString(@"Confirm", @"确定") style:UIAlertActionStyleDefault
                                                          handler:^(UIAlertAction * action) {
             [AppIDManager clearAppid];
             AppDelegate *appDelegate = [UIApplication sharedApplication].delegate;
             [appDelegate reloadAppID:BMXAppID];
             [IMAcountInfoStorage clearObject];
-            [appDelegate userLogout];
+            [appDelegate removeIMListenerAndLogout];
         }];
         [alert addAction:okAction];
         [self presentViewController:alert animated:YES completion:nil];
@@ -618,4 +735,3 @@ typedef enum : NSUInteger {
 }
 
 @end
-

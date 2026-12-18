@@ -16,6 +16,8 @@
 @property (nonatomic, strong) UIImageView *avatarImageView;
 @property (nonatomic, strong) CopyableLabel *nameLabel;
 
++ (NSArray<NSString *> *)orderedSettingIdentifiers;
++ (NSArray<NSNumber *> *)defaultSectionRowCounts;
 
 - (void)refeshProfile:(BMXUserProfile *)profile;
 @end

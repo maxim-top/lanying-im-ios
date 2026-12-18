@@ -10,6 +10,7 @@
 
 const NSInteger CHAT_BUTTON_SIZE = 55;
 const NSInteger INSETS = 8;
+static const NSInteger kChatMoreIconTintColor = 0xAAD4FF;
 
 @interface LHChatBarMoreView ()
 
@@ -26,6 +27,24 @@ const NSInteger INSETS = 8;
 
 @implementation LHChatBarMoreView
 
+- (UIImage *)imageWithSystemName:(NSString *)systemName fallbackName:(NSString *)fallbackName {
+    if (@available(iOS 13.0, *)) {
+        UIImageSymbolConfiguration *configuration = [UIImageSymbolConfiguration configurationWithPointSize:28 weight:UIImageSymbolWeightRegular];
+        return [[UIImage systemImageNamed:systemName withConfiguration:configuration] imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+    }
+    return [[UIImage imageNamed:fallbackName] imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+}
+
+- (void)setImageForButton:(UIButton *)button systemName:(NSString *)systemName fallbackName:(NSString *)fallbackName {
+    UIImage *image = [self imageWithSystemName:systemName fallbackName:fallbackName];
+    [button setImage:image forState:UIControlStateNormal];
+    [button setImage:image forState:UIControlStateHighlighted];
+    button.backgroundColor = [UIColor whiteColor];
+    button.layer.cornerRadius = 10;
+    button.layer.masksToBounds = YES;
+    button.tintColor = [UIColor lh_colorWithHex:kChatMoreIconTintColor];
+}
+
 - (instancetype)initWithFrame:(CGRect)frame {
     if (self = [super initWithFrame:frame]) {
         self.backgroundColor = [UIColor lh_colorWithHex:0xf2f2f6];
@@ -39,8 +58,7 @@ const NSInteger INSETS = 8;
     
     _photoButton = [UIButton buttonWithType:UIButtonTypeCustom];
     [_photoButton setFrame:CGRectMake(insets, 25, CHAT_BUTTON_SIZE , CHAT_BUTTON_SIZE)];
-    [_photoButton setImage:[UIImage imageNamed:@"picture"] forState:UIControlStateNormal];
-    [_photoButton setImage:[UIImage imageNamed:@"picture"] forState:UIControlStateHighlighted];
+    [self setImageForButton:_photoButton systemName:@"photo.on.rectangle" fallbackName:@"picture"];
     [_photoButton addTarget:self action:@selector(photoAction) forControlEvents:UIControlEventTouchUpInside];
     _photoButton.titleLabel.textColor = [UIColor lh_colorWithHex:0x8e8e93];
     [self addSubview:_photoButton];
@@ -53,8 +71,7 @@ const NSInteger INSETS = 8;
     
     _takePicButton =[UIButton buttonWithType:UIButtonTypeCustom];
     [_takePicButton setFrame:CGRectMake(insets * 2 + CHAT_BUTTON_SIZE, 25, CHAT_BUTTON_SIZE , CHAT_BUTTON_SIZE)];
-    [_takePicButton setImage: [UIImage imageNamed:@"camera"] forState:UIControlStateNormal];
-    [_takePicButton setImage:[UIImage imageNamed:@"camera"] forState:UIControlStateHighlighted];
+    [self setImageForButton:_takePicButton systemName:@"camera" fallbackName:@"camera"];
     [_takePicButton addTarget:self action:@selector(takePicAction) forControlEvents:UIControlEventTouchUpInside];
     _takePicButton.titleLabel.textColor = [UIColor lh_colorWithHex:0x8e8e93];
     [self addSubview:_takePicButton];
@@ -68,8 +85,7 @@ const NSInteger INSETS = 8;
     
     _locationButton =[UIButton buttonWithType:UIButtonTypeCustom];
     [_locationButton setFrame:CGRectMake(insets * 3 + CHAT_BUTTON_SIZE * 2 , 25, CHAT_BUTTON_SIZE , CHAT_BUTTON_SIZE)];
-    [_locationButton setImage: [UIImage imageNamed:@"loc"] forState:UIControlStateNormal];
-    [_locationButton setImage:[UIImage imageNamed:@"loc"] forState:UIControlStateHighlighted];
+    [self setImageForButton:_locationButton systemName:@"location" fallbackName:@"loc"];
     [_locationButton addTarget:self action:@selector(locationAction) forControlEvents:UIControlEventTouchUpInside];
     _locationButton.titleLabel.textColor = [UIColor lh_colorWithHex:0x8e8e93];
     [self addSubview:_locationButton];
@@ -82,8 +98,7 @@ const NSInteger INSETS = 8;
     
     _fileButton =[UIButton buttonWithType:UIButtonTypeCustom];
     [_fileButton setFrame:CGRectMake(insets * 4  + CHAT_BUTTON_SIZE * 3, 25, CHAT_BUTTON_SIZE , CHAT_BUTTON_SIZE)];
-    [_fileButton setImage: [UIImage imageNamed:@"file"] forState:UIControlStateNormal];
-    [_fileButton setImage:[UIImage imageNamed:@"file"] forState:UIControlStateHighlighted];
+    [self setImageForButton:_fileButton systemName:@"doc" fallbackName:@"file"];
     [_fileButton addTarget:self action:@selector(fileAction) forControlEvents:UIControlEventTouchUpInside];
     _fileButton.titleLabel.textColor = [UIColor lh_colorWithHex:0x8e8e93];
     [self addSubview:_fileButton];
@@ -96,8 +111,7 @@ const NSInteger INSETS = 8;
     
     _videoButton =[UIButton buttonWithType:UIButtonTypeCustom];
     [_videoButton setFrame:CGRectMake(insets , CGRectGetMaxY(label.frame) + 10, CHAT_BUTTON_SIZE , CHAT_BUTTON_SIZE)];
-    [_videoButton setImage: [UIImage imageNamed:@"video"] forState:UIControlStateNormal];
-    [_videoButton setImage:[UIImage imageNamed:@"video"] forState:UIControlStateHighlighted];
+    [self setImageForButton:_videoButton systemName:@"film" fallbackName:@"video"];
     [_videoButton addTarget:self action:@selector(videoAction) forControlEvents:UIControlEventTouchUpInside];
     _videoButton.titleLabel.textColor = [UIColor lh_colorWithHex:0x8e8e93];
     [self addSubview:_videoButton];
@@ -110,8 +124,7 @@ const NSInteger INSETS = 8;
     
     _videoCallButton =[UIButton buttonWithType:UIButtonTypeCustom];
     [_videoCallButton setFrame:CGRectMake(insets*2 + CHAT_BUTTON_SIZE , CGRectGetMaxY(label.frame) + 10, CHAT_BUTTON_SIZE , CHAT_BUTTON_SIZE)];
-    [_videoCallButton setImage: [UIImage imageNamed:@"video_call"] forState:UIControlStateNormal];
-    [_videoCallButton setImage:[UIImage imageNamed:@"video_call"] forState:UIControlStateHighlighted];
+    [self setImageForButton:_videoCallButton systemName:@"video" fallbackName:@"video_call"];
     [_videoCallButton addTarget:self action:@selector(videoCallAction) forControlEvents:UIControlEventTouchUpInside];
     _videoCallButton.titleLabel.textColor = [UIColor lh_colorWithHex:0x8e8e93];
     [self addSubview:_videoCallButton];
@@ -124,8 +137,7 @@ const NSInteger INSETS = 8;
     
     _voiceCallButton =[UIButton buttonWithType:UIButtonTypeCustom];
     [_voiceCallButton setFrame:CGRectMake(insets * 3 + CHAT_BUTTON_SIZE * 2 , CGRectGetMaxY(label.frame) + 10, CHAT_BUTTON_SIZE , CHAT_BUTTON_SIZE)];
-    [_voiceCallButton setImage: [UIImage imageNamed:@"voice_call"] forState:UIControlStateNormal];
-    [_voiceCallButton setImage:[UIImage imageNamed:@"voice_call"] forState:UIControlStateHighlighted];
+    [self setImageForButton:_voiceCallButton systemName:@"phone" fallbackName:@"voice_call"];
     [_voiceCallButton addTarget:self action:@selector(voiceCallAction) forControlEvents:UIControlEventTouchUpInside];
     _voiceCallButton.titleLabel.textColor = [UIColor lh_colorWithHex:0x8e8e93];
     [self addSubview:_voiceCallButton];
@@ -177,7 +189,7 @@ const NSInteger INSETS = 8;
 }
 
 - (void)voiceCallAction {
-    if (_delegate && [_delegate respondsToSelector:@selector(moreViewVideoCallAction:)]) {
+    if (_delegate && [_delegate respondsToSelector:@selector(moreViewVoiceCallAction:)]) {
         [_delegate moreViewVoiceCallAction:self];
     }
 }

@@ -35,6 +35,7 @@ NSString *const BUBBLE_RIGHT_IMAGE_NAME = @"bubble_normal_owner";
 
 - (void)setMessageModel:(LHMessageModel *)messageModel {
     _messageModel = messageModel;
+    self.backImageView.hidden = messageModel.isCard;
     
     BOOL isReceiver = !messageModel.isSender;
     NSString *imageName = isReceiver ? BUBBLE_LEFT_IMAGE_NAME : BUBBLE_RIGHT_IMAGE_NAME;
@@ -45,7 +46,7 @@ NSString *const BUBBLE_RIGHT_IMAGE_NAME = @"bubble_normal_owner";
     NSInteger bottomCapHeight = image.size.height - topCapHeight - 1;
     NSInteger rightCapWidth = image.size.width - leftCapWidth -1;
     image = [image resizableImageWithCapInsets:UIEdgeInsetsMake(topCapHeight, leftCapWidth, bottomCapHeight, rightCapWidth)];
-    if (messageModel.messageObjc.type != BMXMessage_MessageType_System) {
+    if (!messageModel.isCard && messageModel.messageObjc.type != BMXMessage_MessageType_System) {
         self.backImageView.image = image;
     }
 }

@@ -38,6 +38,9 @@
 
 - (instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)reuseIdentifier {
     if (self = [super initWithStyle:style reuseIdentifier:reuseIdentifier]) {
+        UIView *selectedBackgroundView = [[UIView alloc] init];
+        selectedBackgroundView.backgroundColor = kColorC4_5;
+        self.selectedBackgroundView = selectedBackgroundView;
         [self setupSubview];
     }
     return self;
@@ -81,7 +84,7 @@
     self.line.bmx_left = self.avatarImageView.bmx_right + 5;
     self.line.bmx_size = CGSizeMake(MAXScreenW - self.line.bmx_left, 0.5);
     self.line.bmx_right = MAXScreenW;
-    self.line.bmx_bottom = 68-1;
+    self.line.bmx_bottom = 68;
 
     
     [self layoutIfNeeded];
@@ -175,6 +178,11 @@
         _line.backgroundColor = kColorC4_5;
     }
     return _line;
+}
+
+- (void)setSeparatorHidden:(BOOL)separatorHidden {
+    _separatorHidden = separatorHidden;
+    self.line.hidden = separatorHidden;
 }
 
 

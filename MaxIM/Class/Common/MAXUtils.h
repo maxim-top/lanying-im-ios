@@ -14,7 +14,10 @@
 
 #import <floo-ios/floo_proxy.h>
 
+@class TZImagePickerController;
+
 @interface MAXUtils : NSObject
++ (void)configurePhotoPickerNavigation:(TZImagePickerController *)picker;
 // 认证列表集合
 @property (class, nonatomic, strong) NSSet *requiredVerifications;
 @property (class, nonatomic, strong) NSSet *optionalVerifications;
@@ -39,6 +42,9 @@
 // 获取AppConfig字符串类型值
 + (NSString *)getAppConfigString:(NSString *)key;
 + (NSString *)getAppConfigStringFromLocal:(NSString *)key;
+// custom_page 配置解析
++ (BOOL)shouldShowCustomPageWithConfigValue:(NSString *)configValue;
++ (NSString *)resolvedCustomPageURLFromConfigValue:(NSString *)configValue;
 // 获取好友名称
 + (NSString *)getRosterDisplayName:(BMXRosterItem *)item;
 // 获取认证信息中的公司名
@@ -53,6 +59,8 @@
 // 获取认证状态符号
 + (NSString *)getVerificationStatusChar;
 + (NSString *)getVerificationStatusCharFromLocal;
++ (NSURL *)appStoreReviewURLWithAppStoreID:(NSString *)appStoreID;
++ (void)requestAppStoreReview;
 // 添加好友
 +(void)addContact:(UIViewController *)vc andRosterItem:(BMXRosterItem *)roster;
 

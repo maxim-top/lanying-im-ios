@@ -14,6 +14,7 @@
 #import "GroupQRcodeInfoApi.h"
 #import "UIViewController+CustomNavigationBar.h"
 #import "AppWechatUnbindApi.h"
+#import "MAXAvatarManager.h"
 
 @interface CodeImageViewController ()
 
@@ -83,23 +84,8 @@
     self.idLabel.text = [NSString stringWithFormat:@"id : %lld", self.group.groupId];
     self.nameLabel.text = [NSString stringWithFormat:@"%@", self.group.name];
     
-    self.avatarImageView.image = [UIImage imageNamed:@"group_placeHo"];
-    
-    if ([[NSFileManager defaultManager] fileExistsAtPath:self.group.avatarThumbnailPath]) {
-        UIImage *avarat = [UIImage imageWithContentsOfFile:self.group.avatarThumbnailPath];
-        self.avatarImageView.image = avarat;
-    } else {
-        [[[BMXClient sharedClient] groupService] downloadAvatarWithGroup:self.group thumbnail:YES callback:^(int progress) {
-            
-        } completion:^(BMXError *error) {
-            if (error== nil) {
-                UIImage *image = [UIImage imageWithContentsOfFile:self.group.avatarThumbnailPath];
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    self.avatarImageView.image  = image;
-                });
-            }
-        }];
-    }
+    [[MAXAvatarManager sharedManager] showAvatarForGroup:self.group
+                                                  inImageView:self.avatarImageView];
     
     [self.appIdLabel setText:[[BMXClient sharedClient] getSDKConfig].getAppID];
     [self.appIdLabel sizeToFit];
@@ -165,6 +151,7 @@
     self.nameLabel.text = [NSString stringWithFormat:@"%@", self.profile.username];
     self.nicknameLabel.text = [NSString stringWithFormat:NSLocalizedString(@"Nickname_name", @"昵称 : %@"), self.profile.nickname];
     
+    [[MAXAvatarManager sharedManager] prepareRosterAvatarImageView:self.avatarImageView];
     self.avatarImageView.image = [UIImage imageNamed:@"profileavatar"];
     
     if ([[NSFileManager defaultManager] fileExistsAtPath:self.profile.avatarThumbnailPath]) {

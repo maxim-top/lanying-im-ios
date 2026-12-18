@@ -15,17 +15,21 @@
 #import "TextLayoutCache.h"
 #import "TextRenderStorage.h"
 #import "NSString+Extention.h"
+#import "MAXCardView.h"
 
 //　textLaebl 最大宽度
 CGFloat const LABEL_FONT_SIZE = 15.0f;
 static CGSize kTextBoundingSize;
 
-@interface LHChatTextBubbleView () {
+@interface LHChatTextBubbleView () <UIGestureRecognizerDelegate> {
     NSDataDetector *_detector;
     NSArray *_urlMatches;
 }
 
 @property (nonatomic, strong) YYTextView *textLabel;
+@property (nonatomic, strong) MAXCardView *cardView;
+
++ (NSArray<NSDictionary *> *)renderContentsForCardItems:(NSArray<BMXCardItem *> *)items isSender:(BOOL)isSender;
 
 @end
 
@@ -42,14 +46,44 @@ static CGSize kTextBoundingSize;
         _textLabel.scrollEnabled = NO;
         _textLabel.textContainerInset = UIEdgeInsetsZero;
         [self addSubview:_textLabel];
+
+        _cardView = [[MAXCardView alloc] initWithFrame:CGRectZero];
+        _cardView.hidden = YES;
+        _cardView.userInteractionEnabled = YES;
+        [_cardView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(cardItemTapped:)]];
+        [self addSubview:_cardView];
+
+        for (UIGestureRecognizer *recognizer in self.gestureRecognizers) {
+            if ([recognizer isKindOfClass:[UILongPressGestureRecognizer class]]) {
+                recognizer.delegate = self;
+            }
+        }
         
         _detector = [NSDataDetector dataDetectorWithTypes:NSTextCheckingTypeLink error:nil];
     }
     return self;
 }
 
+- (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer {
+    if (![gestureRecognizer isKindOfClass:[UILongPressGestureRecognizer class]] ||
+        !self.messageModel.isCard) {
+        return YES;
+    }
+    CGPoint point = [gestureRecognizer locationInView:self.cardView];
+    NSInteger itemIndex = [self.cardView itemIndexAtPoint:point];
+    if (itemIndex < 0 || (NSUInteger)itemIndex >= self.messageModel.cardContents.count) {
+        return YES;
+    }
+    BMXCardItem *item = self.messageModel.cardContents[itemIndex];
+    return item.type != BMXCardItemTypeText;
+}
+
 -(void)layoutSubviews {
     [super layoutSubviews];
+    if (self.messageModel.isCard) {
+        self.cardView.frame = self.bounds;
+        return;
+    }
     
     CGRect frame = self.bounds;
     frame.size.width -= BUBBLE_ARROW_WIDTH;
@@ -88,22 +122,48 @@ static CGSize kTextBoundingSize;
     // 检查点击的位置是否在某个链接范围内
     CGPoint location = [gestureRecognizer locationInView:label];
     NSInteger characterIndex = [self characterIndexAt:location attributedText:attributedText];
+    if (characterIndex < 0 || characterIndex >= attributedText.length) {
+        return;
+    }
     NSDictionary *attributes = [attributedText attributesAtIndex:characterIndex effectiveRange:nil];
     NSURL *url = attributes[NSLinkAttributeName];
     if (url) {
         NSString *urlString = url.absoluteString;
         [self routerEventWithName:kRouterEventTextURLTapEventName
                          userInfo:@{@"url" : urlString}];
+    } else if (self.messageModel.messageObjc.type == BMXMessage_MessageType_System &&
+               [LHChatTextBubbleView systemMessageExtensionNeedsVerification:self.messageModel.messageObjc.extension]) {
+        [self routerEventWithName:kRouterEventSystemMessageVerificationTapEventName
+                         userInfo:@{kMessageKey : self.messageModel}];
     }
 }
 
 - (void)setMessageModel:(LHMessageModel *)messageModel {
     [super setMessageModel:messageModel];
+    self.textLabel.hidden = messageModel.isCard;
+    self.cardView.hidden = !messageModel.isCard;
+    if (messageModel.isCard) {
+        [self.cardView configureWithContents:[LHChatTextBubbleView renderContentsForCardItems:messageModel.cardContents isSender:messageModel.isSender]
+                                      cardId:messageModel.cardId ?: messageModel.id ?: @""];
+        return;
+    }
     NSMutableAttributedString *attributedString = [[TextLayoutCache sharedInstance] attributedStringForKey: self.messageModel.content];
     NSString *renderType  = [TextRenderStorage loadObject];
     BOOL isSystem = self.messageModel.messageObjc.type == BMXMessage_MessageType_System;
     if (!renderType || [renderType isEqualToString:@"1"] && !isSystem) {
-        self.textLabel.attributedText = attributedString;
+        NSMutableAttributedString *mutable = [attributedString mutableCopy];
+        NSString *plainText = mutable.string ?: @"";
+        NSArray *matches = [_detector matchesInString:plainText options:0 range:NSMakeRange(0, plainText.length)];
+        for (NSTextCheckingResult *match in matches) {
+            if (match.resultType != NSTextCheckingTypeLink) {
+                continue;
+            }
+            if ([mutable attribute:NSLinkAttributeName atIndex:match.range.location effectiveRange:nil]) {
+                continue;
+            }
+            [mutable addAttribute:NSLinkAttributeName value:match.URL range:match.range];
+        }
+        self.textLabel.attributedText = mutable;
         MAXLog(@"=ttt=t1:%ld id:%lld %@",self.messageModel.messageObjc.type,self.messageModel.messageObjc.msgId, self.messageModel.content);
     }
     YYTextLayout *textLayout = [[TextLayoutCache sharedInstance] layoutForKey: self.messageModel];
@@ -228,6 +288,9 @@ static CGSize kTextBoundingSize;
 }
 
 + (CGFloat)heightForBubbleWithObject:(LHMessageModel *)object {
+    if (object.isCard) {
+        return [MAXCardView heightForContents:[self renderContentsForCardItems:object.cardContents isSender:object.isSender]] + 20;
+    }
     CGSize textBoundingSize = [LHChatTextBubbleView getSizeWithKey:object];
     NSString *renderType  = [TextRenderStorage loadObject];
     if ([renderType isEqualToString:@"0"]) {
@@ -241,6 +304,10 @@ static CGSize kTextBoundingSize;
 }
 
 - (CGSize)sizeThatFits:(CGSize)size {
+    if (self.messageModel.isCard) {
+        CGFloat height = [MAXCardView heightForContents:[LHChatTextBubbleView renderContentsForCardItems:self.messageModel.cardContents isSender:self.messageModel.isSender]];
+        return CGSizeMake(MAXCardView.cardWidth, height);
+    }
     CGSize textBoundingSize = [LHChatTextBubbleView getSizeWithKey:self.messageModel];
     NSString *renderType  = [TextRenderStorage loadObject];
     if ([renderType isEqualToString:@"0"]) {
@@ -260,6 +327,75 @@ static CGSize kTextBoundingSize;
     }
     
     return CGSizeMake(width, height);
+}
+
++ (NSArray<NSDictionary *> *)renderContentsForCardItems:(NSArray<BMXCardItem *> *)items isSender:(BOOL)isSender {
+    NSMutableArray<NSDictionary *> *result = [NSMutableArray arrayWithCapacity:items.count];
+    for (BMXCardItem *item in items) {
+        NSString *path = item.localPath;
+        if (item.type == BMXCardItemTypeVideo) {
+            // A video file is not an image. Only pass a decodable thumbnail
+            // path to the image-based card renderer.
+            path = item.thumbnailPath ?: @"";
+        }
+        [result addObject:@{
+            @"type": @(item.type),
+            @"text": item.text ?: @"",
+            @"localPath": path ?: @"",
+            @"name": item.displayName ?: @"",
+            @"duration": @(item.duration),
+            @"isSender": @(isSender),
+            @"placeholder": @(item.usesPlaceholder),
+            @"placeholderImage": [BMXCardItem defaultPlaceholderImage]
+        }];
+    }
+    return result.copy;
+}
+
+- (void)cardItemTapped:(UITapGestureRecognizer *)gesture {
+    CGPoint point = [gesture locationInView:self.cardView];
+    NSInteger itemIndex = [self.cardView itemIndexAtPoint:point];
+    if (itemIndex < 0 || (NSUInteger)itemIndex >= self.messageModel.cardContents.count) return;
+
+    BMXCardItem *item = self.messageModel.cardContents[itemIndex];
+    if (item.type == BMXCardItemTypeText) return;
+
+    BOOL localFileExists = item.localPath.length > 0 &&
+        [[NSFileManager defaultManager] fileExistsAtPath:item.localPath];
+    if (item.usesPlaceholder || !localFileExists) {
+        [self retryCardItems];
+        return;
+    }
+
+    if (item.type == BMXCardItemTypeVoice) {
+        [self routerEventWithName:kRouterEventCardItemTapEventName
+                         userInfo:@{kMessageKey : self.messageModel, @"cardItem" : item, @"playVoice" : @YES}];
+        return;
+    }
+
+    [self routerEventWithName:kRouterEventCardItemTapEventName
+                     userInfo:@{kMessageKey : self.messageModel, @"cardItem" : item}];
+}
+
+- (void)retryCardItems {
+    [[[BMXClient sharedClient] chatService] bmx_retryCardMessageWithMsg:self.messageModel.messageObjc];
+    [self refreshRetriedCardWithAttempt:0];
+}
+
+- (void)refreshRetriedCardWithAttempt:(NSUInteger)attempt {
+    __weak typeof(self) weakSelf = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.25 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        __strong typeof(weakSelf) self = weakSelf;
+        if (!self) return;
+        BOOL ready = [[[BMXClient sharedClient] chatService] bmx_isCardMessageReady:self.messageModel.messageObjc];
+        if (ready || attempt >= 240) {
+            self.messageModel.cardContents = [self.messageModel.messageObjc bmx_cardContents];
+            [self.cardView configureWithContents:[LHChatTextBubbleView renderContentsForCardItems:self.messageModel.cardContents isSender:self.messageModel.isSender]
+                                          cardId:self.messageModel.cardId ?: self.messageModel.id ?: @""];
+            return;
+        }
+        [self refreshRetriedCardWithAttempt:attempt + 1];
+    });
 }
 
 #pragma mark 处理超链接
@@ -331,6 +467,16 @@ static CGSize kTextBoundingSize;
 
 + (UIFont *)textLabelFont {
     return [UIFont systemFontOfSize:LABEL_FONT_SIZE];
+}
+
++ (BOOL)systemMessageExtensionNeedsVerification:(NSString *)extension {
+    if (extension.length == 0) {
+        return NO;
+    }
+
+    NSDictionary *dic = [NSString dictionaryWithJsonString:extension];
+    id value = dic[@"need_verification"];
+    return [value isKindOfClass:[NSNumber class]] && [value boolValue];
 }
 
 + (NSLineBreakMode)textLabelLineBreakModel {

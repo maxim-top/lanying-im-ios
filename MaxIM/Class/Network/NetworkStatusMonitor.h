@@ -13,9 +13,11 @@
 //
 
 #import <Foundation/Foundation.h>
+#import "HQEnum.h"
 
 
 @class NetworkStatusMonitor;
+typedef void(^NetworkPathStableCompletion)(BOOL reachable, NetworkStatus status);
 
 @protocol NetworkStatusMonitorDelegate <NSObject>
 
@@ -30,5 +32,7 @@
 @property (nonatomic, weak) id<NetworkStatusMonitorDelegate> delegate;
 
 + (instancetype)shared;
+- (void)waitForStableReachablePathWithTimeout:(NSTimeInterval)timeout
+                                   completion:(NetworkPathStableCompletion)completion;
 
 @end

@@ -11,8 +11,10 @@
 
 @protocol TransterContactProtocol <NSObject>
 
+@optional
 - (void)transterSlectedRoster:(BMXRosterItem *)roster;
 - (void)transterSlectedGroup:(BMXGroup *)group;
+- (void)transterSlectedRosters:(NSArray<BMXRosterItem *> *)rosters groups:(NSArray<BMXGroup *> *)groups;
 
 @end
 

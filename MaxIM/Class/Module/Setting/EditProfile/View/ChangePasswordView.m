@@ -94,6 +94,12 @@
         return;
     }
     
+    NSString *error = nil;
+    if (![self newPasswordMeetsRequirements:self.firstPwdTextfield.text error:&error]) {
+        [HQCustomToast showDialog:error];
+        return;
+    }
+    
     if (self.changeBlock) {
         self.changeBlock([self.firstPwdTextfield.text copy]);
     }
@@ -110,7 +116,6 @@
         self.continueButton.enabled = NO;
         self.continueButton.backgroundColor = [BMXCOLOR_HEX(0x00A1E9) colorWithAlphaComponent:0.2];
     }
-    
 }
 
 - (UITextField *)firstPwdTextfield {
@@ -159,6 +164,46 @@
         [self addSubview:_continueButton];
     }
     return _continueButton;
+}
+
+- (BOOL)newPasswordMeetsRequirements:(NSString *)password
+                                error:(NSString **)error {
+    NSString *candidate = password ?: @"";
+    if (candidate.length < 8) {
+        if (error) {
+            *error = NSLocalizedString(@"Password_minimum_length", @"密码长度至少为 8 位");
+        }
+        return NO;
+    }
+
+    NSCharacterSet *letters = [NSCharacterSet letterCharacterSet];
+    NSCharacterSet *digits = [NSCharacterSet decimalDigitCharacterSet];
+    NSCharacterSet *punctuation = [NSCharacterSet punctuationCharacterSet];
+    NSCharacterSet *symbols = [NSCharacterSet symbolCharacterSet];
+
+    BOOL hasLetter = [candidate rangeOfCharacterFromSet:letters].location != NSNotFound;
+    BOOL hasDigit = [candidate rangeOfCharacterFromSet:digits].location != NSNotFound;
+    BOOL hasPunctuation = [candidate rangeOfCharacterFromSet:punctuation].location != NSNotFound || [candidate rangeOfCharacterFromSet:symbols].location != NSNotFound;
+
+    NSInteger categoryCount = 0;
+    if (hasLetter) {
+        categoryCount++;
+    }
+    if (hasDigit) {
+        categoryCount++;
+    }
+    if (hasPunctuation) {
+        categoryCount++;
+    }
+
+    if (categoryCount < 2) {
+        if (error) {
+            *error = NSLocalizedString(@"Password_requires_character_types", @"密码需包含以下三类字符中的至少两类：字母、数字、标点符号");
+        }
+        return NO;
+    }
+
+    return YES;
 }
 
 - (void)removeFromSuperview {

@@ -27,6 +27,7 @@
         _scrollView = [[UIScrollView alloc] init];
         _scrollView.frame = CGRectMake(10, 0, self.width - 20, self.height);
         _scrollView.bouncesZoom = YES;
+        _scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
         _scrollView.maximumZoomScale = 2.5;
         _scrollView.minimumZoomScale = 1.0;
         _scrollView.multipleTouchEnabled = YES;
@@ -60,6 +61,16 @@
         [self addGestureRecognizer:longClick];
     }
     return self;
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    if (_scrollView.zoomScale == _scrollView.minimumZoomScale) [self resizeSubviews];
+}
+
+- (void)setPreviewImage:(UIImage *)image {
+    self.imageView.image = image;
+    [self recoverSubviews];
 }
 
 - (void)recoverSubviews {

@@ -114,6 +114,8 @@ typedef enum : NSUInteger {
 - (void)setCompanyName:(NSString *)name;
 
 - (void)showErrorText:(NSString *)errorText;
+- (void)showErrorText:(NSString *)errorText highlightUsername:(BOOL)highlight;
+- (void)showErrorText:(NSString *)errorText highlightUsername:(BOOL)highlight highlightPassword:(BOOL)highlightPassword;
 
 - (void)setUserName:(NSString *)name;
 

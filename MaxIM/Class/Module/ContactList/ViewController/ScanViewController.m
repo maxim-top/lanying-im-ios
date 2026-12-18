@@ -147,8 +147,8 @@
 
 - (void)onAlbum {
     if (![LHTools photoLimit]) {
-        UIAlertView * alertView = [[UIAlertView alloc] initWithTitle:nil message:NSLocalizedString(@"allow_LHChatUI_to_access_your_photos", @"请在iPhone的设置-隐私-照片选项中,允许LHChatUI访问你的照片") delegate:nil cancelButtonTitle:NSLocalizedString(@"Confirm", @"确定") otherButtonTitles:nil, nil];
-        [alertView show];
+        [LHTools showPermissionSettingAlertWithMessage:NSLocalizedString(@"allow_LHChatUI_to_access_your_photos", @"请在iPhone的设置-隐私-照片选项中,允许LHChatUI访问你的照片")
+                               presentingViewController:self];
         return;
     }
     UIImagePickerController *picker = [[UIImagePickerController alloc]init];
@@ -203,9 +203,9 @@
     }
     if ([action isEqualToString:@"login"] ) {
         NSString *qrcode = dic[@"qrcode"];
-        NSString *appId = dic[@"app_id"];
+        NSString *appId = dic[@"qrcode_app_id"];
         NSString *currentAppId = [AppIDManager sharedManager].appid.appId;
-        if (![currentAppId isEqualToString:appId]){
+        if ([currentAppId isEqualToString:appId]){
             [self showPCLoginAlertWithQrCode:(NSString*)qrcode];
         }else {
             NSString *alert = [NSString stringWithFormat:@"%@%@", NSLocalizedString(@"change_app_id_to", @"请退出当前账号并切换到App ID到"), appId];
@@ -213,6 +213,13 @@
             [self.navigationController popToRootViewControllerAnimated:YES];
         }
 
+    } else if ([action isEqualToString:@"profile"] && [self isLogin]) {
+        NSString *rosterID = dic[@"uid"];
+        [self searchRosterById:[rosterID integerValue]];
+    } else if ([action isEqualToString:@"group"] && [self isLogin]) {
+        NSString *groupID = dic[@"group_id"];
+        [self searcGroupById:[groupID integerValue] WithInfo:dic[@"info"]];
+        
     } else {
         [HQCustomToast showDialog:NSLocalizedString(@"use_the_correct_device_to_scan", @"请使用正确设备扫描")];
         [self.navigationController popToRootViewControllerAnimated:YES];
@@ -225,7 +232,7 @@
     NSString *appId = [NSString stringWithFormat:@"%@", dic[@"appId"]];
     [appDelegate reloadAppID:appId];
     [IMAcountInfoStorage clearObject];
-    [appDelegate userLogout];
+    [appDelegate removeIMListenerAndLogout];
 
     [self closeBtnClick];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.3 * NSEC_PER_SEC)),
@@ -344,11 +351,8 @@
     if(authStatus == AVAuthorizationStatusRestricted || authStatus ==AVAuthorizationStatusDenied){
         // @"请在iPhone的设置-隐私-相机选项中，允许微信访问你的相机"
         
-        UIAlertController *alertVC = [UIAlertController alertControllerWithTitle:nil message:NSLocalizedString(@"allow_Maximtop_to_access_your_camera", @"请在iPhone的设置-隐私-相机选项中，允许蓝莺IM拓扑访问你的相机") preferredStyle:UIAlertControllerStyleAlert];
-        [alertVC addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"Good", @"好") style:UIAlertActionStyleCancel handler:^(UIAlertAction * _Nonnull action) {
-            
-        }]];
-        [self.navigationController presentViewController:alertVC animated:true completion:nil];
+        [LHTools showPermissionSettingAlertWithMessage:NSLocalizedString(@"allow_Maximtop_to_access_your_camera", @"请在iPhone的设置-隐私-相机选项中，允许蓝莺IM拓扑访问你的相机")
+                               presentingViewController:self.navigationController ?: self];
     }else{
     // Device
     self.device = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];

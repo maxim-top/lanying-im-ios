@@ -3,60 +3,82 @@
     "cells":
     [{
         "type": "切换账号",
-        "control": "0"
+        "control": "0",
+        "id": "switch_account"
     },{
-        "type": "接受推送提醒",
-        "control": "1"
-    },
-    {
-        "type": "是否推送详情",
-        "control": "1"
-    },
-    {
-        "type": "声音",
-        "control": "1"
-    },
-    {
-        "type": "震动",
-        "control": "1"
-    },
-    {
-        "type": "自动识别Markdown消息",
-        "control": "1"
+        "type": "推送提醒",
+        "control": "0",
+        "id": "push_settings"
     },
     {
         "type": "自动下载缩略图和语音",
-        "control": "1"
+        "control": "1",
+        "id": "download_thumbnail_audio"
+    },
+    {
+        "type": "自动识别Markdown消息",
+        "control": "1",
+        "id": "render_markdown"
     },
     {
         "type": "是否自动接受群邀请",
-        "control": "1"
+        "control": "1",
+        "id": "accept_group_invitation"
     },
     {
         "type": "个人资料",
-        "control": "0"
-        
+        "control": "0",
+        "id": "my_profile"
+
     },
     {
         "type": "黑名单列表",
-        "control": "0"
-        
+        "control": "0",
+        "id": "blacklist"
+
+    },
+    {
+        "type": "音视频设置",
+        "control": "0",
+        "id": "rtc_settings"
+
+    },
+    {
+        "type": "用户服务",
+        "control": "0",
+        "id": "user_service"
+
+    },
+    {
+        "type": "隐私政策",
+        "control": "0",
+        "id": "privacy_policy"
+
     },
     {
         "type": "语言",
-        "control": "alert"
+        "control": "alert",
+        "id": "language"
     },
     {
         "type": "设备管理",
-        "control": "0"
+        "control": "0",
+        "id": "device_management"
+    },
+    {
+        "type": "去 App Store 评论",
+        "control": "0",
+        "id": "review_app_store"
     },
     {
         "type": "关于",
-        "control": "0"
+        "control": "0",
+        "id": "about_us"
     },
     {
         "type": "删除账号",
-        "control": "0"
+        "control": "0",
+        "id": "delete_account"
     }
     ]
     

@@ -44,5 +44,7 @@
                      isCaller:(BOOL)isCaller
                      hasVideo:(BOOL)hasVideo
                 currentRoster:(BMXRosterItem *)roster;
+- (void)setSpeakerEnabled:(BOOL)enabled;
 - (void)setConnected:(BOOL)isConnected;
+- (void)showVideo:(BOOL)show;
 @end

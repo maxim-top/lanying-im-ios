@@ -13,6 +13,7 @@
 #import <floo-ios/floo_proxy.h>
 
 #import "UIViewController+CustomNavigationBar.h"
+#import "MAXAvatarManager.h"
 
 @interface GroupBasicInfoViewController ()
 
@@ -44,26 +45,12 @@
     
     [self setupSubview];
     
-    self.avatarImageview.image = [UIImage imageNamed:@"contact_placeholder"];
     self.nameLabel.text = self.group.name;
 
     [self setNavigationBarTitle:NSLocalizedString(@"Join_group", @"加入群") navLeftButtonIcon:@"blackback"];
     
-    UIImage *avatar = [UIImage imageWithContentsOfFile:self.group.avatarThumbnailPath];
-    if (avatar) {
-        self.avatarImageview.image = avatar;
-    }else {
-        [[[BMXClient sharedClient] groupService] downloadAvatarWithGroup:self.group thumbnail:NO callback:^(int progress) {
-        } completion:^(BMXError *error) {
-            if (!error) {
-                UIImage *image = [UIImage imageWithContentsOfFile:self.group.avatarThumbnailPath];
-                
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    self.avatarImageview.image = image;
-                });
-            }
-        }];
-    }
+    [[MAXAvatarManager sharedManager] showAvatarForGroup:self.group
+                                                  inImageView:self.avatarImageview];
 }
 
 - (void)commitButtonClicked:(UIButton *)button {

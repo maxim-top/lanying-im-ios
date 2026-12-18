@@ -18,8 +18,8 @@
 
 #import <floo-ios/floo_proxy.h>
 
-#import <UIImageView+WebCache.h>
 #import "MAXUtils.h"
+#import "MAXAvatarManager.h"
 
 @interface GroupHandleCell()
 {
@@ -115,10 +115,8 @@
 
 - (void) cellInvitationWithStatus: (NSInteger) status exp:(long long) expTime
 {
-    NSString* avatar = _group.avatarUrl;
-    if(avatar != nil && ![avatar isEqualToString:@""]) {
-        [_groupAvatar sd_setImageWithURL:[NSURL URLWithString:avatar] placeholderImage:[UIImage imageNamed:@"group_default"]];
-    }
+    [[MAXAvatarManager sharedManager] showAvatarForGroup:_group
+                                                  inImageView:_groupAvatar];
     _groupInfo.text = _group.name;
     NSDate* date = [NSDate date];
     NSTimeInterval currInterval = [date timeIntervalSince1970]*1000;
@@ -158,10 +156,8 @@
 
 - (void) cellApplyWithStatus: (BMXGroup_ApplicationStatus) status exp:(long long) expTime
 {
-    NSString* avatar = _group.avatarUrl;
-    if(avatar != nil && ![avatar isEqualToString:@""]) {
-        [_groupAvatar sd_setImageWithURL:[NSURL URLWithString:avatar] placeholderImage:[UIImage imageNamed:@"group_default"]];
-    }
+    [[MAXAvatarManager sharedManager] showAvatarForGroup:_group
+                                                  inImageView:_groupAvatar];
     _groupInfo.text = _group.name;
     NSDate* date = [NSDate date];
     NSTimeInterval currInterval = [date timeIntervalSince1970]*1000;

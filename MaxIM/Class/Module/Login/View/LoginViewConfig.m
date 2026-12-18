@@ -35,6 +35,7 @@
         case LoginVCTypePasswordLogin:{
             loginView = [LoginView createLoginVieWithTitle:NSLocalizedString(@"Login_with_password", @"密码登录")];
             [loginView setPlaceHoderWithText:NSLocalizedString(@"Username_Phone_number", @"用户名/手机号") SecondText:NSLocalizedString(@"Password", @"密码")];
+            [loginView addAccountListButton];
             [loginView setConfirmButtonTitle:NSLocalizedString(@"Login", @"登录")];
             [loginView addPrivacyLabel];
             [loginView addJumpButtonLeftButton:NSLocalizedString(@"Login_with_captcha", @"验证码登录") rightButton:NSLocalizedString(@"Register", @"注册")];
@@ -120,7 +121,17 @@
 
 - (void)showErrorText:(NSString *)errorText {
     
-    [self.loginView showErrorText:errorText];
+    [self showErrorText:errorText highlightUsername:YES highlightPassword:NO];
+}
+
+- (void)showErrorText:(NSString *)errorText highlightUsername:(BOOL)highlight {
+    
+    [self showErrorText:errorText highlightUsername:highlight highlightPassword:NO];
+}
+
+- (void)showErrorText:(NSString *)errorText highlightUsername:(BOOL)highlightUsername highlightPassword:(BOOL)highlightPassword {
+    
+    [self.loginView showErrorText:errorText highlightUsername:highlightUsername highlightPassword:highlightPassword];
 }
 
 - (void)setUserName:(NSString *)name {
@@ -233,18 +244,27 @@
             
             break;
         case LoginVCTypeRegister: {
+                if (![self p_validateRegistrationPassword:secondText]) {
+                    return;
+                }
                 if (self.delegate && [self.delegate respondsToSelector:@selector(regiesterWithName:password:)]) {
                     [self.delegate regiesterWithName:firstText password:secondText];
                 }
         }
             break;
         case LoginVCTypeRegisterAndBindPhone: {
+            if (![self p_validateRegistrationPassword:secondText]) {
+                return;
+            }
             if (self.delegate && [self.delegate respondsToSelector:@selector(registerAndBindPhoneUserName:password:)]) {
                 [self.delegate registerAndBindPhoneUserName:firstText password:secondText];
             }
         }
             break;
         case LoginVCTypeRegisterAndBindWechat: {
+            if (![self p_validateRegistrationPassword:secondText]) {
+                return;
+            }
             if (self.delegate && [self.delegate respondsToSelector:@selector(regiesterAndBindWechatWithName:password:)]) {
                 [self.delegate regiesterAndBindWechatWithName:firstText password:secondText];
             }
@@ -277,6 +297,42 @@
         default:
             break;
     }
+}
+
+- (BOOL)p_validateRegistrationPassword:(NSString *)password {
+    NSString *candidate = password ?: @"";
+    if (candidate.length < 8) {
+        [self showErrorText:NSLocalizedString(@"Password_minimum_length", @"密码长度至少为 8 位") highlightUsername:NO highlightPassword:YES];
+        return NO;
+    }
+
+    NSCharacterSet *letters = [NSCharacterSet letterCharacterSet];
+    NSCharacterSet *digits = [NSCharacterSet decimalDigitCharacterSet];
+    NSCharacterSet *punctuation = [NSCharacterSet punctuationCharacterSet];
+    NSCharacterSet *symbols = [NSCharacterSet symbolCharacterSet];
+
+    BOOL hasLetter = [candidate rangeOfCharacterFromSet:letters].location != NSNotFound;
+    BOOL hasDigit = [candidate rangeOfCharacterFromSet:digits].location != NSNotFound;
+    BOOL hasPunctuation = [candidate rangeOfCharacterFromSet:punctuation].location != NSNotFound || [candidate rangeOfCharacterFromSet:symbols].location != NSNotFound;
+
+    NSInteger categoryCount = 0;
+    if (hasLetter) {
+        categoryCount++;
+    }
+    if (hasDigit) {
+        categoryCount++;
+    }
+    if (hasPunctuation) {
+        categoryCount++;
+    }
+
+    if (categoryCount < 2) {
+        [self showErrorText:NSLocalizedString(@"Password_requires_character_types", @"密码需包含以下三类字符中的至少两类：字母、数字、标点符号") highlightUsername:NO highlightPassword:YES];
+        return NO;
+    }
+
+    [self showErrorText:@"" highlightUsername:NO highlightPassword:NO];
+    return YES;
 }
 
 - (void)leftJumpButtonClick {

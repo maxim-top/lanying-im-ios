@@ -64,7 +64,7 @@
         if (result.isOK) {
             
         } else {
-            [HQCustomToast showDialog:result.errmsg];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
         
     } failureBlock:^(NSError * _Nullable error) {
@@ -94,7 +94,7 @@
         if (result.isOK) {
             [self changePassWordWith:result];
         } else {
-            [HQCustomToast showDialog:result.errmsg];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
         
     } failureBlock:^(NSError * _Nullable error) {
@@ -112,7 +112,7 @@
             [self bindNewPhoneWith:result];
            
         } else {
-            [HQCustomToast showDialog:result.errmsg];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
         
     } failureBlock:^(NSError * _Nullable error) {

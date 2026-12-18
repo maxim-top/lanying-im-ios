@@ -14,5 +14,6 @@ LHChatTextBubbleView : LHChatBaseBubbleView
 
 + (UIFont *)textLabelFont;
 + (NSLineBreakMode)textLabelLineBreakModel;
++ (BOOL)systemMessageExtensionNeedsVerification:(NSString *)extension;
 
 @end

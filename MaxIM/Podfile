@@ -1,7 +1,11 @@
 # Uncomment the next line to define a global platform for your project
-platform :ios, '9.0'
+platform :ios, '15.0'
+source 'https://github.com/CocoaPods/Specs.git'
+source 'https://github.com/maxim-top/lanying-specs.git'
 
 project 'MaxIM.xcodeproj'
+install! 'cocoapods', :warn_for_unused_master_specs_repo => false
+inhibit_all_warnings!
 target 'MaxIM' do
   # Uncomment the next line if you're using Swift or would like to use dynamic frameworks
   # use_frameworks!
@@ -21,20 +25,43 @@ target 'MaxIM' do
   pod 'tingyunApp'
   pod 'FMDB'
   pod 'CocoaLumberjack'
-  pod 'floo-ios', '~> 4.5.13'
-  pod 'GoogleWebRTC', '~> 1.1'
-  pod 'floo-rtc-ios', '~> 1.2.0'
-  pod 'ActionSheetPicker-3.0'
+  pod 'WebRTC-SDK', '=144.7559.01'
   pod 'SSZipArchive'
-  
+  pod 'libcmark_gfm'
+
+  if ENV['FLOO_LOCAL']
+    pod 'floo-ios',     :path => '../../floo-ios'
+    pod 'floo-rtc-ios', :path => '../../floo-rtc-ios'
+    pod 'floo',         :path => '../../floo2'
+  else
+    pod 'floo-ios',     '~> 4.6.2'
+    pod 'floo-rtc-ios', '~> 1.6.5'
+  end
+
   target 'MaxIMTests' do
     inherit! :search_paths
     # Pods for testing
   end
   
   target 'MaxIMUITests' do
-    inherit! :search_paths
-    # Pods for testing
+    # Keep UI test bundle isolated from app pods to avoid loading heavy dynamic frameworks
+    # (e.g. WebRTC) inside MaxIMUITests-Runner.
   end
   
+end
+
+# floo-ios embeds SQLCipher and exports the SQLite C API. Linking Apple's
+# libsqlite3 into the app can make floo use the system implementation instead,
+# where SQLCipher-only functions such as sqlcipher_export do not exist.
+post_integrate do |installer|
+  installer.aggregate_targets
+           .select { |target| target.label == 'Pods-MaxIM' }
+           .each do |target|
+    target.xcconfigs.each_key do |configuration_name|
+      path = target.xcconfig_path(configuration_name)
+      contents = File.read(path)
+      filtered = contents.gsub(/\s-l["']?sqlite3(?:\.0)?["']?/, '')
+      File.write(path, filtered) if filtered != contents
+    end
+  end
 end

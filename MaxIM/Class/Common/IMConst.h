@@ -23,11 +23,13 @@ extern NSString *const kRouterEventChatCellBubbleTapEventName;
 extern NSString *const kRouterEventChatHeadImageTapEventName;
 extern NSString *const kRouterEventChatReadStatusLabelTapEventName;
 extern NSString *const kRouterEventTextURLTapEventName;
+extern NSString *const kRouterEventSystemMessageVerificationTapEventName;
 extern NSString *const kRouterEventImageBubbleTapEventName;
 extern NSString *const kRouterEventVideoBubbleTapEventName;
 extern NSString *const kRouterEventVoiceBubbleTapEventName;
 extern NSString *const kRouterEventLocationBubbleTapEventName;
 extern NSString *const kRouterEventFileBubbleTapEventName;
+extern NSString *const kRouterEventCardItemTapEventName;
 extern NSString *const kRouterEventLongPressName;
 
 extern NSInteger kMessageCount;
@@ -65,7 +67,6 @@ extern CGFloat const BUBBLE_LEFT_LEFT_CAP_WIDTH;
 extern CGFloat const BUBBLE_LEFT_TOP_CAP_HEIGHT;
 // progressView 高度
 extern CGFloat const BUBBLE_PROGRESSVIEW_HEIGHT;
-
 
 
 

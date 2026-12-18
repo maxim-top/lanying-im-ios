@@ -8,22 +8,40 @@
 
 #import <Foundation/Foundation.h>
 
+@class UIViewController;
+
 @interface LHTools : NSObject
 
 
 /**
- 相册权限
+ 相机权限
 
  @return YES or NO
  */
 + (BOOL)cameraLimit;
 
 /**
- 相机权限
+ 相册权限
  
  @return YES or NO
  */
 + (BOOL)photoLimit;
+
+/**
+ 麦克风权限
+ 
+ @return YES or NO
+ */
++ (BOOL)microphoneLimit;
+
+/**
+ 权限受限提示，确认后跳转到系统设置
+
+ @param message 提示内容
+ @param viewController 弹窗所在控制器
+ */
++ (void)showPermissionSettingAlertWithMessage:(NSString *)message
+                      presentingViewController:(UIViewController *)viewController;
 
 
 /**

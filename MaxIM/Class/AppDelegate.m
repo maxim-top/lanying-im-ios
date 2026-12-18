@@ -7,6 +7,7 @@
 //
 
 #import "AppDelegate.h"
+#import "BMXError+Description.h"
 #import "MAXTabBarController.h"
 #import "MainViewController.h"
 #import "IMAcount.h"
@@ -39,11 +40,23 @@
 #import "LanyingLinkInfoAPI.h"
 #import "SecretInfoAPI.h"
 #import "NSString+Extention.h"
+#import "NetworkStatusMonitor.h"
+#import "MAXVoIPPushManager.h"
 #import <objc/runtime.h>
+#import <signal.h>
 
 @interface AppDelegate ()<UNUserNotificationCenterDelegate, BMXUserServiceProtocol, WXApiDelegate, BMXPushServiceProtocol>
+@property (atomic, copy) NSString *accountSwitchTraceID;
+@property (atomic, copy) NSString *accountSwitchTraceStage;
+@property (atomic, assign) NSTimeInterval accountSwitchTraceStart;
+@property (atomic, assign) NSTimeInterval accountSwitchMainProbeAck;
+@property (atomic, assign) BOOL accountSwitchTraceFinished;
 
 @property (nonatomic, strong) MAXTabBarController *maintabController;
+@property (nonatomic, strong) UIView *splashView;
+
+- (void)showSwitchAppIDAlertWithAppID:(NSString *)appID pendingURL:(NSString *)pendingURL;
+- (void)signOutAndSwitchToAppID:(NSString *)appID pendingURL:(NSString *)pendingURL showAppIDEntry:(BOOL)showAppIDEntry;
 @end
 
 @implementation AppDelegate
@@ -73,6 +86,7 @@
 }
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+    signal(SIGPIPE, SIG_IGN);
     _isDisconnected = NO;
     
     if (@available(iOS 13.0, *)) {
@@ -82,14 +96,17 @@
     }
 //    [NSThread sleepForTimeInterval:2];
     
-    [self configapnsWithapplication:application didFinishLaunchingWithOptions:launchOptions];
     [self configProperties];
     [self initializeBMX];
     [self registerAPNs];
+    [[MAXVoIPPushManager sharedManager] start];
     [self initBugly];
     [self initTingYunApp];
     [self initialWechat];
     [self setupMainViewController];
+    [self showSplashViewWithCompletion:^{
+        [self configapnsWithapplication:application didFinishLaunchingWithOptions:launchOptions];
+    }];
     
     [self autologin];
     if (@available(iOS 10.0, *)) {
@@ -114,6 +131,57 @@
     return YES;
 }
 
+- (void)showSplashViewWithCompletion:(dispatch_block_t)completion {
+    static const NSTimeInterval kMinimumSplashDisplayDuration = 0.8;
+
+    UIView *splashView = [[UIView alloc] initWithFrame:self.window.bounds];
+    splashView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    splashView.backgroundColor = [UIColor lh_colorWithHex:0x1A18D3];
+
+    UIImageView *logoView = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"splash"]];
+    logoView.contentMode = UIViewContentModeScaleAspectFit;
+    logoView.translatesAutoresizingMaskIntoConstraints = NO;
+    [splashView addSubview:logoView];
+
+    UILabel *versionLabel = [[UILabel alloc] init];
+    versionLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    versionLabel.font = [UIFont systemFontOfSize:12.0];
+    versionLabel.textColor = UIColor.whiteColor;
+    versionLabel.textAlignment = NSTextAlignmentCenter;
+    NSString *shortVersion = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+    NSString *buildNumber = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleVersion"];
+    versionLabel.text = [NSString stringWithFormat:@"%@.%@", shortVersion, buildNumber];
+    [splashView addSubview:versionLabel];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [logoView.centerXAnchor constraintEqualToAnchor:splashView.centerXAnchor],
+        [logoView.centerYAnchor constraintEqualToAnchor:splashView.centerYAnchor],
+        [logoView.widthAnchor constraintEqualToConstant:100.0],
+        [logoView.heightAnchor constraintEqualToConstant:100.0],
+        [versionLabel.centerXAnchor constraintEqualToAnchor:splashView.centerXAnchor],
+        [NSLayoutConstraint constraintWithItem:versionLabel
+                                     attribute:NSLayoutAttributeCenterY
+                                     relatedBy:NSLayoutRelationEqual
+                                        toItem:splashView
+                                     attribute:NSLayoutAttributeBottom
+                                    multiplier:0.8
+                                      constant:0.0]
+    ]];
+
+    self.splashView = splashView;
+    [self.window addSubview:splashView];
+    [self.window makeKeyAndVisible];
+
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kMinimumSplashDisplayDuration * NSEC_PER_SEC)),
+                   dispatch_get_main_queue(), ^{
+        [self.splashView removeFromSuperview];
+        self.splashView = nil;
+        if (completion) {
+            completion();
+        }
+    });
+}
+
 - (void)initTingYunApp {
     [NBSAppAgent startWithAppID:@"abe2265adc9144bf810f056610e621ab"];
 }
@@ -129,7 +197,8 @@
 
 - (void)autologin {
     IMAcount *accout = [IMAcountInfoStorage loadObject];
-    if (accout) {
+    if (accout && accout.userName.length > 0 &&
+        accout.password.length > 0) {
         [self signByName:accout.userName password:accout.password];
     }
 }
@@ -150,6 +219,7 @@
 - (void)signByName:(NSString *)name password:(NSString *)password {
     [[BMXClient sharedClient] fastSignInByNameWithName:name password:password completion:^(BMXError *error) {
         if (!error) {
+            [IMAcountInfoStorage recordSuccessfulLoginForUserName:name appID:[[BMXClient sharedClient] getSDKConfig].getAppID];
             MAXLog(@"登录成功 username = %@ , password = %@",name, password);
             [self.maintabController addIMListener];
             [self getProfile];
@@ -170,36 +240,44 @@
 }
 
 - (void)saveIMAcountName:(NSString *)name password:(NSString *)password {
-    IMAcount *a = [[IMAcount alloc] init];
-    a.isLogin = YES;
-    a.password = password;
-    a.userName = [NSString stringWithFormat:@"%@", name];
-    [IMAcountInfoStorage saveObject: a];
+    IMAcount *account = [IMAcountInfoStorage loadObject];
+    if (!account) {
+        account = [[IMAcount alloc] init];
+    }
+    account.isLogin = YES;
+    account.password = password;
+    account.userName = [NSString stringWithFormat:@"%@", name];
+    account.appid = [[BMXClient sharedClient] getSDKConfig].getAppID;
+    [IMAcountInfoStorage debugLogSaveRequest:account source:@"AppDelegate saveIMAcountName"];
+    [IMAcountInfoStorage saveObject:account];
 }
 
 - (void)loginByName:(NSString *)userName
         password:(NSString *)password {
     [HQCustomToast showWating];
-    
+
     [[BMXClient sharedClient] signInByNameWithName:userName password:password completion:^(BMXError * _Nonnull error) {
         [HQCustomToast hideWating];
             if (!error) {
+                [IMAcountInfoStorage recordSuccessfulLoginForUserName:userName appID:[[BMXClient sharedClient] getSDKConfig].getAppID];
                 [self saveLastLoginAppid];
                 [self getAppTokenWithName:userName password:password];
                 [self getProfile];
                 [self bindDeviceToken];
                 [self saveIMAcountName:userName password:password];
-                IMAcount *account = [IMAcountInfoStorage loadObject];
-                account.isLogin = YES;
-                [IMAcountInfoStorage saveObject:account];
+
+                MAXTabBarController *oldTabBarController = (MAXTabBarController *)[UIApplication sharedApplication].delegate.window.rootViewController;
+                if ([oldTabBarController isKindOfClass:[MAXTabBarController class]]) {
+                    [oldTabBarController removeIMListener];
+                }
+
                 [UIApplication sharedApplication].delegate.window.rootViewController = [MAXGlobalTool share].rootViewController;
                 [[NSNotificationCenter defaultCenter] postNotificationName:@"loginSuccess" object:nil];
-                
-                [[MAXGlobalTool share].rootViewController removeIMListener];
-                
-                AppDelegate *appDelegate = (AppDelegate *)[UIApplication sharedApplication].delegate;
-                [appDelegate userLogout];
-                [[MAXGlobalTool share].rootViewController addIMListener];
+
+                MAXTabBarController *newVC = (MAXTabBarController *)[MAXGlobalTool share].rootViewController;
+                if (newVC) {
+                    [newVC addIMListener];
+                }
             }
         }];
 
@@ -210,8 +288,15 @@
     [api startWithSuccessBlock:^(ApiResult * _Nullable result) {
         if (result.isOK) {
             IMAcount *account = [IMAcountInfoStorage loadObject];
+            if (!account) {
+                account = [[IMAcount alloc] init];
+                account.userName = name;
+                account.password = password;
+                account.isLogin = YES;
+            }
             NSDictionary *dic = result.resultData;
             account.token = dic[@"token"];
+            [IMAcountInfoStorage debugLogSaveRequest:account source:@"AppDelegate getAppTokenWithName"];
             [IMAcountInfoStorage saveObject:account];
         }
     } failureBlock:^(NSError * _Nullable error) {
@@ -226,7 +311,12 @@
         
         NSString *appid = [[BMXClient sharedClient] getSDKConfig].getAppID;
         IMAcount *account = [IMAcountInfoStorage loadObject];
+        if (!account) {
+            account = [[IMAcount alloc] init];
+        }
         account.usedId = [NSString stringWithFormat:@"%lld", profile.userId];
+        account.userName = profile.username;
+        [IMAcountInfoStorage debugLogSaveRequest:account source:@"AppDelegate getProfile"];
         [IMAcountInfoStorage saveObject:account];
         
         NSArray *accountlist  = [NSArray arrayWithArray:[AccountListStorage loadObject]];
@@ -411,22 +501,79 @@
     self.window.backgroundColor = [UIColor whiteColor];
 }
 
-- (void)userLogout {
+- (void)beginAccountSwitchTrace {
+    self.accountSwitchTraceStart = NSProcessInfo.processInfo.systemUptime;
+    self.accountSwitchTraceID = NSUUID.UUID.UUIDString;
+    self.accountSwitchTraceFinished = NO;
+    [self logAccountSwitchStage:@"switch.begin"];
+    NSString *traceID = self.accountSwitchTraceID;
+    __weak typeof(self) weakSelf = self;
+    for (NSNumber *delay in @[@5, @15, @30, @60]) {
+        dispatch_queue_t queue = dispatch_get_global_queue(QOS_CLASS_UTILITY, 0);
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delay.doubleValue * NSEC_PER_SEC)), queue, ^{
+            __strong typeof(weakSelf) self = weakSelf;
+            if (!self || self.accountSwitchTraceFinished || ![self.accountSwitchTraceID isEqualToString:traceID]) return;
+            NSTimeInterval sent = NSProcessInfo.processInfo.systemUptime;
+            NSString *stage = self.accountSwitchTraceStage;
+            MAXLog(@"[AccountSwitchTrace][%@] probe.sent stage=%@", traceID, stage);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (![self.accountSwitchTraceID isEqualToString:traceID]) return;
+                self.accountSwitchMainProbeAck = sent;
+                MAXLog(@"[AccountSwitchTrace][%@] probe.mainAck delay=%.3fs stage=%@", traceID,
+                       NSProcessInfo.processInfo.systemUptime - sent, self.accountSwitchTraceStage);
+            });
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), queue, ^{
+                if (self.accountSwitchTraceFinished || ![self.accountSwitchTraceID isEqualToString:traceID]) return;
+                MAXLog(@"[AccountSwitchTrace][%@] probe.result elapsed=%.3fs mainResponsive=%d stage=%@", traceID,
+                       NSProcessInfo.processInfo.systemUptime - self.accountSwitchTraceStart,
+                       self.accountSwitchMainProbeAck >= sent, self.accountSwitchTraceStage);
+            });
+        });
+    }
+}
+
+- (void)logAccountSwitchStage:(NSString *)stage {
+    NSString *traceID = self.accountSwitchTraceID;
+    if (!traceID || self.accountSwitchTraceFinished) return;
+    self.accountSwitchTraceStage = stage;
+    MAXLog(@"[AccountSwitchTrace][%@] elapsed=%.3fs main=%d stage=%@", traceID,
+           NSProcessInfo.processInfo.systemUptime - self.accountSwitchTraceStart,
+           NSThread.isMainThread, stage);
+}
+
+- (void)finishAccountSwitchTrace {
+    if (!self.accountSwitchTraceID || self.accountSwitchTraceFinished) return;
+    [self logAccountSwitchStage:@"switch.uiReady"];
+    self.accountSwitchTraceFinished = YES;
+}
+
+- (void)removeIMListenerAndLogout {
+    [self logAccountSwitchStage:@"root.replace.begin"];
+    MAXTabBarController *tabBarController = (MAXTabBarController *)self.window.rootViewController;
+    if ([tabBarController isKindOfClass:[MAXTabBarController class]]) {
+        [tabBarController removeIMListener];
+    }
     [self setupMainViewController];
+    [self logAccountSwitchStage:@"root.replace.end"];
 }
 
 - (void)setupMainViewController {
+    [self logAccountSwitchStage:@"root.setup.begin"];
     
     self.maintabController = [[MAXTabBarController alloc] initWithNibName:nil bundle:nil];
     [MAXGlobalTool share].rootViewController = self.maintabController;
     
     if (![IMAcountInfoStorage isHaveLocalData]) {
-        UIViewController *vc = [[AppIDViewController alloc] initWithNibName:nil bundle:nil];
+        AppIDViewController *vc = [[AppIDViewController alloc] initWithNibName:nil bundle:nil];
+        if (self.accountSwitchInProgress) {
+            vc.initialAppID = [AppIDManager sharedManager].appid.appId;
+        }
         UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
         self.window.rootViewController = nav;
     }else {
         self.window.rootViewController = self.maintabController;
     }
+    [self logAccountSwitchStage:[NSString stringWithFormat:@"root.setup.end root=%@:%p", NSStringFromClass(self.window.rootViewController.class), self.window.rootViewController]];
 }
 - (void)changeRootViewController {
     
@@ -439,6 +586,10 @@
 }
 
 - (void)pushViewControllerWithVC:(UIViewController*) popVC{
+    if (![NSThread isMainThread]) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self pushViewControllerWithVC:popVC]; });
+        return;
+    }
     UIViewController *currVC = [self getCurrentViewController];
     UINavigationController *nav = [currVC navigationController];
     BMXSignInStatus status = [[BMXClient sharedClient] signInStatus];
@@ -450,11 +601,19 @@
 }
 
 // https://lanying.link/info?link=kloyx7 {"data":{"uid":6765036047296,"type":"user","text":"","app_id":"eajzxtgmgets"},"code":200}
-- (void)getLinkInfoAndUserPasswordWithLink:(NSString *)link andCode:(NSString *)code andTarget:(NSString *)target{
+- (void)getLinkInfoAndUserPasswordWithLink:(NSString *)link
+                                   andCode:(NSString *)code
+                                 andTarget:(NSString *)target
+                                pendingURL:(NSString *)pendingURL
+                       fromEmbeddedWebView:(BOOL)fromEmbeddedWebView {
     LanyingLinkInfoAPI *api = [[LanyingLinkInfoAPI alloc] initWithLink:link];
     [HQCustomToast showWating];
     [api startWithSuccessBlock:^(ApiResult * _Nullable result) {
         [HQCustomToast hideWating];
+        if (fromEmbeddedWebView && !result.isOK) {
+            [HQCustomToast showDialog:result.localizedErrorMessage];
+            return;
+        }
         if (result.isOK) {
             NSNumber *userId = (NSNumber* )result.resultData[@"uid"];
             long long uid = [userId longLongValue];
@@ -467,24 +626,35 @@
                 }
                 NSString *currAppId = [[BMXClient sharedClient] getSDKConfig].getAppID;
                 if(![appId isEqualToString:currAppId]){
-                    NSString *alert = [NSString stringWithFormat:@"%@%@", NSLocalizedString(@"change_app_id_to", @"请退出当前账号并切换到App ID到"), appId];
-                    [HQCustomToast showDialog:alert];
+                    if (fromEmbeddedWebView) {
+                        [self signOutAndSwitchToAppID:appId pendingURL:pendingURL showAppIDEntry:YES];
+                    } else {
+                        [self showSwitchAppIDAlertWithAppID:appId pendingURL:pendingURL];
+                    }
                     return;
                 }
                 
                 if([target isEqualToString:@"sc"]){
                     [[[BMXClient sharedClient] rosterService] searchWithRosterId:uid forceRefresh:NO completion:^(BMXRosterItem *item, BMXError *error) {
-                        if (!error) {
-                            UIViewController *popVC = [[LHChatVC alloc] initWithRoster:item messageType:BMXMessage_MessageType_Single];
-                            [self pushViewControllerWithVC:popVC];
-                        }
+                        dispatch_async(dispatch_get_main_queue(), ^{
+                            if (!error && item) {
+                                UIViewController *popVC = [[LHChatVC alloc] initWithRoster:item messageType:BMXMessage_MessageType_Single];
+                                [self pushViewControllerWithVC:popVC];
+                            } else if (fromEmbeddedWebView && error) {
+                                [HQCustomToast showDialog:error.localizedDescription];
+                            }
+                        });
                     }];
                 }else if([target isEqualToString:@"gc"]){
                     [[[BMXClient sharedClient] groupService] fetchGroupByIdWithGroupId:uid forceRefresh:NO completion:^(BMXGroup *group, BMXError *error) {
-                        if (!error) {
-                            UIViewController *popVC = [[LHChatVC alloc] initWithGroupChat:group messageType:BMXMessage_MessageType_Group];
-                            [self pushViewControllerWithVC:popVC];
-                        }
+                        dispatch_async(dispatch_get_main_queue(), ^{
+                            if (!error && group) {
+                                UIViewController *popVC = [[LHChatVC alloc] initWithGroupChat:group messageType:BMXMessage_MessageType_Group];
+                                [self pushViewControllerWithVC:popVC];
+                            } else if (fromEmbeddedWebView && error) {
+                                [HQCustomToast showDialog:error.localizedDescription];
+                            }
+                        });
                     }];
                 }
 
@@ -500,9 +670,11 @@
                         NSString *password = dic[@"password"];
                         
                         [AppIDManager changeAppid:appId isSave:YES];
-                        [[BMXClient sharedClient] changeAppIdWithAppId:appId completion:nil];
-                        [[NetWorkingManager netWorkingManager] resetHeaderWithAppID:appId];
-                        [self loginByName:username password:password];
+                        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                            [[BMXClient sharedClient] changeAppIdWithAppId:appId completion:nil];
+                            [[NetWorkingManager netWorkingManager] resetHeaderWithAppID:appId];
+                            [self loginByName:username password:password];
+                        });
                     }
                 } failureBlock:^(NSError * _Nullable error) {
                     [HQCustomToast hideWating];
@@ -511,7 +683,95 @@
         }
     } failureBlock:^(NSError * _Nullable error) {
         [HQCustomToast hideWating];
+        if (fromEmbeddedWebView) [HQCustomToast showDialog:error.localizedDescription];
     }];
+}
+
+- (void)showSwitchAppIDAlertWithAppID:(NSString *)appID pendingURL:(NSString *)pendingURL {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        NSString *message = [NSString stringWithFormat:NSLocalizedString(@"switch_app_id_message", @"是否退出当前账号并切换到 %@ App ID？"), appID];
+        UIAlertController *alertController = [UIAlertController alertControllerWithTitle:NSLocalizedString(@"Whether_to_switch_AppID", @"是否切换AppID?")
+                                                                                 message:message
+                                                                          preferredStyle:UIAlertControllerStyleAlert];
+        [alertController addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"Cancel", @"取消")
+                                                            style:UIAlertActionStyleCancel
+                                                          handler:nil]];
+        __weak typeof(self) weakSelf = self;
+        [alertController addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"Confirm", @"确定")
+                                                            style:UIAlertActionStyleDefault
+                                                          handler:^(UIAlertAction * _Nonnull action) {
+            [weakSelf signOutAndSwitchToAppID:appID pendingURL:pendingURL showAppIDEntry:NO];
+        }]];
+        [[self getCurrentViewController] presentViewController:alertController animated:YES completion:nil];
+    });
+}
+
+- (void)signOutAndSwitchToAppID:(NSString *)appID pendingURL:(NSString *)pendingURL showAppIDEntry:(BOOL)showAppIDEntry {
+    if (self.accountSwitchInProgress) return;
+    if (showAppIDEntry) self.accountSwitchInProgress = YES;
+    [HQCustomToast showWating];
+    IMAcount *account = [IMAcountInfoStorage loadObject];
+    __weak typeof(self) weakSelf = self;
+    void (^finishSwitch)(void) = ^{
+        dispatch_async(dispatch_get_main_queue(), ^{
+            __strong typeof(weakSelf) strongSelf = weakSelf;
+            if (!strongSelf) {
+                return;
+            }
+            [HQCustomToast hideWating];
+            [SchemURIStorage saveObject:pendingURL];
+            [AppIDManager changeAppid:appID isSave:YES];
+            [strongSelf reloadAppID:appID];
+            [IMAcountInfoStorage clearObject];
+            [strongSelf removeIMListenerAndLogout];
+            if (showAppIDEntry) {
+                AppIDViewController *entry = [[AppIDViewController alloc] initWithNibName:nil bundle:nil];
+                entry.initialAppID = appID;
+                strongSelf.window.rootViewController = [[UINavigationController alloc] initWithRootViewController:entry];
+                strongSelf.accountSwitchInProgress = NO;
+            } else {
+                strongSelf.window.rootViewController = [LoginViewController loginViewWithViewControllerWithNavigation];
+            }
+        });
+    };
+
+    long long userID = [account.usedId longLongValue];
+    [[BMXClient sharedClient] signOutWithUid:userID ignoreUnbindDevice:NO completion:^(BMXError * _Nonnull error) {
+        if (!error) {
+            finishSwitch();
+            return;
+        }
+        [[BMXClient sharedClient] signOutWithUid:userID ignoreUnbindDevice:YES completion:^(BMXError * _Nonnull forceError) {
+            if (showAppIDEntry && forceError) {
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    weakSelf.accountSwitchInProgress = NO;
+                    [HQCustomToast hideWating];
+                    [HQCustomToast showDialog:forceError.localizedDescription];
+                });
+                return;
+            }
+            finishSwitch();
+        }];
+    }];
+}
+
+- (void)processEmbeddedClientLink:(NSURL *)url {
+    if (self.accountSwitchInProgress) return;
+    NSURLComponents *components = [NSURLComponents componentsWithURL:url resolvingAgainstBaseURL:NO];
+    NSString *target = [url.path stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"/"]];
+    if (![url.scheme.lowercaseString isEqualToString:@"https"] ||
+        ![url.host.lowercaseString isEqualToString:@"package.maximtop.com"] ||
+        (![target isEqualToString:@"sc"] && ![target isEqualToString:@"gc"])) return;
+    NSString *link = nil;
+    NSString *code = @"";
+    for (NSURLQueryItem *item in components.queryItems) {
+        if ([item.name isEqualToString:@"link"]) link = item.value;
+        if ([item.name isEqualToString:@"code"]) code = item.value ?: @"";
+    }
+    if (!link.length) return;
+    NSString *path = [NSString stringWithFormat:@"%@?%@", target, components.percentEncodedQuery ?: @""];
+    [self getLinkInfoAndUserPasswordWithLink:link andCode:code andTarget:target
+                                pendingURL:[@"lanying:" stringByAppendingString:path] fromEmbeddedWebView:YES];
 }
 
 - (BOOL)processExternalLinkWithPath:(NSString *)path{
@@ -537,12 +797,15 @@
     
     NSString *link = kvDict[@"link"];
     NSString *code = kvDict[@"code"];
-    if(link.length == 0 || code.length == 0){
+    // An authenticated user only needs the short link to resolve the target.
+    // This also lets a saved embedded link resume after signing into its App ID.
+    if(link.length == 0 || (code.length == 0 && ![IMAcountInfoStorage isHaveLocalData])){
         [HQCustomToast showDialog:NSLocalizedString(@"param_error", @"参数缺失")];
         return YES;
     }
 
-    [self getLinkInfoAndUserPasswordWithLink:link andCode:code andTarget:target];
+    NSString *pendingURL = [NSString stringWithFormat:@"lanying:%@", path];
+    [self getLinkInfoAndUserPasswordWithLink:link andCode:code andTarget:target pendingURL:pendingURL fromEmbeddedWebView:NO];
     
     return YES;
 }
@@ -637,12 +900,19 @@
                     if ([temp.state isEqualToString:@"bindInProfile"]){
                         NSString *openId = [result.resultData objectForKey:@"openid"];
                         IMAcount *account = [IMAcountInfoStorage loadObject];
+                        if (!account || account.userName.length == 0 || account.password.length == 0) {
+                            return;
+                        }
                         GetTokenApi *api = [[GetTokenApi alloc] initWithName:account.userName password:account.password];
                         [api startWithSuccessBlock:^(ApiResult * _Nullable result) {
                             if (result.isOK) {
                                 IMAcount *account = [IMAcountInfoStorage loadObject];
+                                if (!account) {
+                                    return;
+                                }
                                 NSDictionary *dic = result.resultData;
                                 account.token = dic[@"token"];
+                                [IMAcountInfoStorage debugLogSaveRequest:account source:@"AppDelegate onResp bindInProfile token"];
                                 [IMAcountInfoStorage saveObject:account];
                                 
                                 BindOpenIdApi *api = [[BindOpenIdApi alloc] initWithopenId:openId];
@@ -674,6 +944,7 @@
                             account.usedId  = [NSString stringWithFormat:@"%@",result.resultData[@"user_id"]];
                             account.password = result.resultData[@"password"];
                             account.userName = result.resultData[@"username"];
+                            [IMAcountInfoStorage debugLogSaveRequest:account source:@"AppDelegate onResp wechatLogin"];
                             [IMAcountInfoStorage saveObject:account];
                             BOOL official_account_followed = [result.resultData[@"official_account_followed"] boolValue];
                             if(!official_account_followed){
@@ -776,12 +1047,19 @@
     if (_isDisconnected) {
         IMAcount *accout = [IMAcountInfoStorage loadObject];
         if (accout) {
-            dispatch_queue_t queue = dispatch_queue_create("reconnect on AppDelegate",DISPATCH_QUEUE_SERIAL);
-            dispatch_async(queue, ^{
-                [[BMXClient sharedClient]  reconnect];
-                MAXLog(@"reconnect");
-                _isDisconnected = NO;
-            });
+            [[NetworkStatusMonitor shared] waitForStableReachablePathWithTimeout:3.0 completion:^(BOOL reachable, NetworkStatus status) {
+                if (!reachable) {
+                    MAXLog(@"skip reconnect, network path is not reachable");
+                    return;
+                }
+                dispatch_queue_t queue = dispatch_queue_create("network changed on AppDelegate",DISPATCH_QUEUE_SERIAL);
+                dispatch_async(queue, ^{
+                    BMXNetworkType type = status == ReachableViaWWAN ? BMXNetworkType_Mobile : BMXNetworkType_Wifi;
+                    [[BMXClient sharedClient] onNetworkChangedWithType:type reconnect:NO];
+                    MAXLog(@"network changed after stable network path");
+                    _isDisconnected = NO;
+                });
+            }];
         }
     }
 }

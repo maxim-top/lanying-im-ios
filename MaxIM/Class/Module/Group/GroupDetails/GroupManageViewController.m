@@ -28,6 +28,7 @@
 #import "IMAcountInfoStorage.h"
 #import "UIViewController+CustomNavigationBar.h"
 #import "MAXUtils.h"
+#import "MAXAvatarManager.h"
 
 @interface GroupManageViewController ()<UITableViewDelegate, UITableViewDelegate>
 {
@@ -41,6 +42,13 @@
 @end
 
 @implementation GroupManageViewController
+
++ (long long)banDurationFromInputText:(NSString *)text {
+    if (text.length == 0) {
+        return -1;
+    }
+    return text.longLongValue;
+}
 
 - (void)viewDidLoad {
     [super viewDidLoad];
@@ -101,24 +109,8 @@
         [cell showAccesor:YES];
         [cell.avatarImageView setHidden:NO];
         
-        if (self.group.avatarThumbnailPath > 0 && [[NSFileManager defaultManager] fileExistsAtPath:self.group.avatarThumbnailPath]) {
-            cell.avatarImageView.image = [UIImage imageWithContentsOfFile:self.group.avatarThumbnailPath];
-        }else {
-            [[[BMXClient sharedClient] groupService] downloadAvatarWithGroup:self.group thumbnail:YES callback:^(int progress) {
-            } completion:^(BMXError *error) {
-                if (error == nil) {
-                    dispatch_async(dispatch_get_main_queue(), ^{
-                        
-                        UIImage *image = [UIImage imageWithContentsOfFile:self.group.avatarThumbnailPath];
-                        cell.avatarImageView.image = image;
-//                        self.group = group;
-                        if (self.delegate && [self.delegate respondsToSelector:@selector(updateGroup:)]) {
-                            [self.delegate updateGroup:self.group];
-                        }
-                    });
-                }
-            }];
-        }
+        [[MAXAvatarManager sharedManager] showAvatarForGroup:self.group
+                                                      inImageView:cell.avatarImageView];
         
         
         
@@ -292,6 +284,8 @@
 
 - (void)choiseImage {
     TZImagePickerController *imagePickerVc = [[TZImagePickerController alloc] initWithMaxImagesCount:1 delegate:self];
+    imagePickerVc.modalPresentationStyle = UIModalPresentationFullScreen;
+    [MAXUtils configurePhotoPickerNavigation:imagePickerVc];
     imagePickerVc.allowCrop = YES;
      imagePickerVc.cropRect = CGRectMake(0, (MAXScreenH - MAXScreenW) / 2 , MAXScreenW, MAXScreenW);
     [imagePickerVc setDidFinishPickingPhotosHandle:^(NSArray<UIImage *> *photos, NSArray *assets, BOOL isSelectOriginalPhoto) {
@@ -349,10 +343,38 @@
     };
     if (self.isGroupBanned){
         [[[BMXClient sharedClient] groupService] unbanGroupWithGroup:self.group completion:aCompletionBlock];
-    }else{
-        [[[BMXClient sharedClient] groupService] banGroupWithGroup:self.group duration:600 completion:aCompletionBlock];
+        self.isGroupBanned = NO;
+        return;
     }
-    self.isGroupBanned = !self.isGroupBanned;
+
+    UIAlertController *alertController = [UIAlertController alertControllerWithTitle:NSLocalizedString(@"group_mute_duration_minutes", @"禁言持续时间（分钟）")
+                                                                              message:nil
+                                                                       preferredStyle:UIAlertControllerStyleAlert];
+    [alertController addTextFieldWithConfigurationHandler:^(UITextField *textField) {
+        textField.keyboardType = UIKeyboardTypeNumberPad;
+    }];
+
+    __weak typeof(self) weakSelf = self;
+    [alertController addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"Cancel", @"取消")
+                                                        style:UIAlertActionStyleCancel
+                                                      handler:^(UIAlertAction *action) {
+        [weakSelf.tableView reloadData];
+    }]];
+    [alertController addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"Confirm", @"确定")
+                                                        style:UIAlertActionStyleDefault
+                                                      handler:^(UIAlertAction *action) {
+        typeof(self) strongSelf = weakSelf;
+        if (!strongSelf) {
+            return;
+        }
+        NSString *inputText = alertController.textFields.firstObject.text;
+        long long duration = [GroupManageViewController banDurationFromInputText:inputText];
+        strongSelf.isGroupBanned = YES;
+        [[[BMXClient sharedClient] groupService] banGroupWithGroup:strongSelf.group
+                                                         duration:duration
+                                                       completion:aCompletionBlock];
+    }]];
+    [self presentViewController:alertController animated:YES completion:nil];
 }
 
 -(void)showAlertForPermissionError {

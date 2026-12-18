@@ -12,6 +12,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface AppIDViewController : UIViewController
 
+@property (nonatomic, copy, nullable) NSString *initialAppID;
+
 @end
 
 NS_ASSUME_NONNULL_END

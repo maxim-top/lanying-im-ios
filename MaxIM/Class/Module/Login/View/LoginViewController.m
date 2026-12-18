@@ -12,6 +12,7 @@
 #import "ScanViewController.h"
 #import "LoginView.h"
 #import "AppDelegate.h"
+#import "ScanLoginStorage.h"
 
 #import "WXApi.h"
 #import "WechatApi.h"
@@ -49,6 +50,7 @@
 @property (nonatomic, strong) LoginView *loginView_Register;
 @property (nonatomic, strong) LoginView *loginView;
 @property (nonatomic, assign) BOOL privacyChecked;
+@property (nonatomic, assign) BOOL signingIn;
 @property(nonatomic, strong, nullable) dispatch_source_t refreshCompanyNameTimer;//延时获取公司名
 
 @end
@@ -117,6 +119,8 @@
 }
 
 - (void)viewDidAppear:(BOOL)animated{
+    [super viewDidAppear:animated];
+    [self consumeScanLoginIfNeeded];
     [self setCompanyName];
 
     NSString *appId = [AppIDManager sharedManager].appid.appId;
@@ -335,7 +339,9 @@
             
         } else if ([result.code isEqualToString:@"10001"]) {
             [HQCustomToast showDialog:NSLocalizedString(@"Captcha_incorrect", @"验证码不正确")];
-        }        
+        } else {
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
+        }
     } failureBlock:^(NSError * _Nullable error) {
         [HQCustomToast showNetworkError];
     }];
@@ -439,10 +445,8 @@
             [HQCustomToast showDialog:NSLocalizedString(@"This_phone_number_has_been_bound", @"该手机号已绑定")];
         } else if([result.code isEqualToString:@"10001"]) {
             [HQCustomToast showDialog:NSLocalizedString(@"Captcha_does_not_match", @"验证码不匹配")];
-//        } else if([result.code isEqualToString:@"11012"]) {
-//            [HQCustomToast showDialog:NSLocalizedString(@"Captcha_does_not_match", @"手机号已被绑定")];
-//        } else{
-//            [HQCustomToast showDialog:NSLocalizedString(@"Captcha_does_not_match", @"未知错误")];
+        } else {
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
     } failureBlock:^(NSError * _Nullable error) {
         [HQCustomToast showNetworkError];
@@ -507,11 +511,16 @@
 
 - (void)loginByName:(NSString *)userName
         password:(NSString *)password {
+    if (self.signingIn) return;
+    self.signingIn = YES;
+    [self.view.window endEditing:YES];
     [HQCustomToast showWating];
     
     [[BMXClient sharedClient] signInByNameWithName:userName password:password completion:^(BMXError *error) {
+        self.signingIn = NO;
         [HQCustomToast hideWating];
         if (!error){
+            [IMAcountInfoStorage recordSuccessfulLoginForUserName:userName appID:[[BMXClient sharedClient] getSDKConfig].getAppID];
             MAXLog(@"登录成功 username = %@ , password = %@", userName, password);
             [self getAppTokenWithName:userName password:password];
             [self getProfile];
@@ -540,6 +549,28 @@
         [self.navigationController pushViewController:regiestervc animated:YES];
     }
 }
+
+- (void)consumeScanLoginIfNeeded {
+    NSDictionary *dic = [[ScanLoginStorage shared] consume];
+    if (!dic) {
+        return;
+    }
+    if (self.config.viewType != LoginVCTypePasswordLogin){
+        [self passwordLogin];
+        self.config.viewType = LoginVCTypePasswordLogin;
+    }
+    NSString *username = dic[@"userName"];
+    NSString *password = dic[@"password"];
+    NSString *appId = dic[@"appId"];
+
+    self.scanConsuleUserName = username;
+    [self reloadLocalAppID:appId];
+    [self setCompanyName];
+    [self.config setAppid:appId];
+    [self.config setUserName:username];
+    [self.config setPassword:password];
+}
+
 - (void)inputUserTextFeild:(NSNotification *)noti {
     if (self.config.viewType != LoginVCTypePasswordLogin){
         [self passwordLogin];
@@ -558,7 +589,7 @@
         [self.config setUserName:username];
         [self.config setPassword:password];
         if(username.length > 0 && password.length > 0){
-            [self signByName:username password:password];
+            // no auto login; just fill
         }
     }
     self.scanConsuleResultDic = dic;
@@ -604,13 +635,16 @@
 
 
 - (void)saveIMAcountName:(NSString *)name password:(NSString *)password {
-    
-    IMAcount *a = [[IMAcount alloc] init];
-    a.isLogin = YES;
-    a.password = password;
-    a.userName = [NSString stringWithFormat:@"%@", name];
-    [IMAcountInfoStorage saveObject: a];
-    
+    IMAcount *account = [IMAcountInfoStorage loadObject];
+    if (!account) {
+        account = [[IMAcount alloc] init];
+    }
+    account.isLogin = YES;
+    account.password = password;
+    account.userName = [NSString stringWithFormat:@"%@", name];
+    account.appid = [[BMXClient sharedClient] getSDKConfig].getAppID;
+    [IMAcountInfoStorage debugLogSaveRequest:account source:@"LoginViewController saveIMAcountName"];
+    [IMAcountInfoStorage saveObject:account];
 }
 
 - (void)bindDeviceToken {
@@ -628,10 +662,14 @@
     [[[BMXClient sharedClient] userService] getProfile: YES completion:^(BMXUserProfile *userProfile, BMXError *error) {
         if (!error){
             IMAcount *account = [IMAcountInfoStorage loadObject];
+            if (!account) {
+                account = [[IMAcount alloc] init];
+            }
             account.usedId = [NSString stringWithFormat:@"%lld", userProfile.userId];
             account.userName = userProfile.username;
-            [IMAcountInfoStorage saveObject:account];
             account.appid = [[BMXClient sharedClient] getSDKConfig].getAppID;
+            [IMAcountInfoStorage debugLogSaveRequest:account source:@"LoginViewController getProfile"];
+            [IMAcountInfoStorage saveObject:account];
             [self saveAccountToLoaclListWithaccount:account];
             
             [[[BMXClient sharedClient] userService] downloadAvatarWithProfile:userProfile thumbnail:YES callback:^(int progress) {
@@ -646,8 +684,15 @@
     [api startWithSuccessBlock:^(ApiResult * _Nullable result) {
         if (result.isOK) {
             IMAcount *account = [IMAcountInfoStorage loadObject];
+            if (!account) {
+                account = [[IMAcount alloc] init];
+                account.userName = name;
+                account.password = password;
+                account.isLogin = YES;
+            }
             NSDictionary *dic = result.resultData;
             account.token = dic[@"token"];
+            [IMAcountInfoStorage debugLogSaveRequest:account source:@"LoginViewController getAppTokenWithName"];
             [IMAcountInfoStorage saveObject:account];
             MAXLog(@"已获取token");
     
@@ -672,9 +717,11 @@
                 account.usedId  = [NSString stringWithFormat:@"%@",result.resultData[@"user_id"]];
                 account.password = password;
                 account.userName = userName;
+                account.isLogin = YES;
             }
             NSDictionary *dic = result.resultData;
             account.token = dic[@"token"];
+            [IMAcountInfoStorage debugLogSaveRequest:account source:@"LoginViewController bindPhoneWithUserName"];
             [IMAcountInfoStorage saveObject:account];
             [self bindPhoneWithPhone:phone sign:sign];
             
@@ -693,8 +740,15 @@
     [api startWithSuccessBlock:^(ApiResult * _Nullable result) {
         if (result.isOK) {
             IMAcount *account = [IMAcountInfoStorage loadObject];
+            if (!account) {
+                account = [[IMAcount alloc] init];
+                account.userName = userName;
+                account.password = password;
+                account.isLogin = YES;
+            }
             NSDictionary *dic = result.resultData;
             account.token = dic[@"token"];
+            [IMAcountInfoStorage debugLogSaveRequest:account source:@"LoginViewController bindWechatWithUserName"];
             [IMAcountInfoStorage saveObject:account];
             [self bindWechat];
             
@@ -713,7 +767,7 @@
     [bindApi startWithSuccessBlock:^(ApiResult * _Nullable result) {
         if (result.isOK) {
         } else {
-            [HQCustomToast showDialog:result.errmsg];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
     } failureBlock:^(NSError * _Nullable error) {
         [HQCustomToast showNetworkError];
@@ -729,7 +783,7 @@
         if (result.isOK) {
             [HQCustomToast showDialog:NSLocalizedString(@"Bind_successfully", @"绑定成功")];
         } else {
-            [HQCustomToast showDialog:result.errmsg];
+            [HQCustomToast showDialog:[result localizedErrorMessage]];
         }
     } failureBlock:^(NSError * _Nullable error) {
         [HQCustomToast showDialog:NSLocalizedString(@"Failed_to_bind", @"绑定失败")];
@@ -742,8 +796,14 @@
     [api startWithSuccessBlock:^(ApiResult * _Nullable result) {
         if (result.isOK) {
             IMAcount *account = [IMAcountInfoStorage loadObject];
+            if (!account) {
+                account = [[IMAcount alloc] init];
+                account.password = password;
+                account.isLogin = YES;
+            }
             NSDictionary *dic = result.resultData;
             account.token = dic[@"token"];
+            [IMAcountInfoStorage debugLogSaveRequest:account source:@"LoginViewController p_getTokenByID"];
             [IMAcountInfoStorage saveObject:account];
             MAXLog(@"已获取token");
             
@@ -757,13 +817,18 @@
 
 // 直接登录
 - (void)loginAndEntryMainVCWithName:(NSString *)name password:(NSString *)password {
+    if (self.signingIn) return;
+    self.signingIn = YES;
+    [self.view.window endEditing:YES];
     
     MAXLog(@"%@", [[BMXClient sharedClient] getSDKConfig].getHostConfig.getRestHost);
     
     [HQCustomToast showWating];
     [[BMXClient sharedClient] signInByNameWithName:name password:password completion:^(BMXError *error) {
+        self.signingIn = NO;
         [HQCustomToast hideWating];
         if (!error){
+            [IMAcountInfoStorage recordSuccessfulLoginForUserName:name appID:[[BMXClient sharedClient] getSDKConfig].getAppID];
             MAXLog(@"登录成功 username = %@ , password = %@",name, password);
             [self saveLastLoginAppid];
             [self getAppTokenWithName:name password:password];
@@ -795,10 +860,15 @@
 
 // 注册后的登录
 - (void)registerLoginByName:(NSString *)name password:(NSString *)password {
+    if (self.signingIn) return;
+    self.signingIn = YES;
+    [self.view.window endEditing:YES];
     [HQCustomToast showWating];
     [[BMXClient sharedClient] signInByNameWithName:name password:password completion:^(BMXError *error) {
+        self.signingIn = NO;
         [HQCustomToast hideWating];
         if (!error){
+            [IMAcountInfoStorage recordSuccessfulLoginForUserName:name appID:[[BMXClient sharedClient] getSDKConfig].getAppID];
             MAXLog(@"登录成功 username = %@ , password = %@",name, password);
             [self saveLastLoginAppid];
             [self getAppTokenWithName:name password:password];
@@ -817,10 +887,15 @@
 
 // 登录后需要绑定
 - (void)registerLoginBindByName:(NSString *)name password:(NSString *)password {
+    if (self.signingIn) return;
+    self.signingIn = YES;
+    [self.view.window endEditing:YES];
     [HQCustomToast showWating];
     [[BMXClient sharedClient] signInByNameWithName:name password:password completion:^(BMXError *error) {
+        self.signingIn = NO;
         [HQCustomToast hideWating];
         if (!error){
+            [IMAcountInfoStorage recordSuccessfulLoginForUserName:name appID:[[BMXClient sharedClient] getSDKConfig].getAppID];
             MAXLog(@"登录成功 username = %@ , password = %@",name, password);
             [self saveLastLoginAppid];
             [self getAppTokenWithName:name password:password];

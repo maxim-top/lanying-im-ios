@@ -34,6 +34,6 @@
 @property (nonatomic,weak) id<GroupCreateViewControllerDelegate> delegate;
 
 - (instancetype)initWithCurrentGroup:(BMXGroup *)group;
+- (instancetype)initWithSelectedUids:(NSDictionary<NSString *, NSString *> *)selectedUids rosterArray:(NSArray<BMXRosterItem *> *)rosterArray;
 
 @end
-

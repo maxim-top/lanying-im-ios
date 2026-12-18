@@ -15,8 +15,14 @@
 #import <Foundation/Foundation.h>
 #import "BaseStorage.h"
 
+@class IMAcount;
+
 @interface IMAcountInfoStorage : BaseStorage
 
 + (BOOL)isHaveLocalData;
++ (void)recordSuccessfulLoginForUserName:(NSString *)userName appID:(NSString *)appID;
++ (NSTimeInterval)historyRefreshGenerationForAccount:(IMAcount *)account conversationID:(long long)conversationID type:(NSInteger)type;
++ (void)completeHistoryRefreshForAccount:(IMAcount *)account conversationID:(long long)conversationID type:(NSInteger)type generation:(NSTimeInterval)generation;
++ (void)debugLogSaveRequest:(IMAcount *)account source:(NSString *)source;
 
 @end
